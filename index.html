@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Data Analyst Academy</title>
 <style>
   :root{
@@ -147,6 +153,7 @@
       <div id="dailyMsg" class="daily"></div>
       <div class="row" style="margin-top:12px">
         <button class="btn p" id="enableAlerts">Enable daily alerts</button>
+        <button class="btn" id="installBtn" style="display:none">Install app</button>
         <span class="note" id="alertState">Alerts off</span>
       </div>
     </div>
@@ -338,11 +345,20 @@ I'm based in Bahrain and can start immediately.</pre>
       <p class="note">Works best when the file is hosted online. Opened directly from the Desktop, some browsers block notifications.</p>
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-bottom:14px">
       <h3>4 · Moving progress between devices</h3>
       <p style="font-size:13.5px;margin:8px 0">Progress lives in the browser you use. Desktop and phone are separate.</p>
       <p style="font-size:13.5px;margin:8px 0">To move it: <b>Export backup</b> on the Plan tab → send the JSON file to yourself → <b>Restore</b> on the other device.</p>
       <p class="note">Do this every Sunday. It is also your safety net if browser data gets cleared.</p>
+    </div>
+
+    <div class="card">
+      <h3>5 · Download &amp; install</h3>
+      <p style="font-size:13.5px;margin:8px 0"><b>Android / Chrome / Edge:</b> tap <b>Install app</b> on the Dashboard, or browser menu → <b>Install app</b>. It becomes a real icon and works offline.</p>
+      <p style="font-size:13.5px;margin:8px 0"><b>iPhone / Safari:</b> Share button → <b>Add to Home Screen</b>. Offline caching is limited on iOS, so keep the link handy.</p>
+      <p style="font-size:13.5px;margin:8px 0"><b>Full copy:</b> <a href="https://github.com/Sandeepkumar154/data-analyst-academy/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">download the whole app as a ZIP</a></p>
+      <p style="font-size:13.5px;margin:8px 0"><b>Calendar file:</b> <a href="Study%20Reminders.ics" download rel="noopener">download Study Reminders.ics</a></p>
+      <p class="note">Once installed, the app opens without internet. Progress is stored on the device, never uploaded.</p>
     </div>
   </section>
 </main>
@@ -998,11 +1014,36 @@ $('exportBtn').onclick=()=>{
   a.download='data-analyst-progress-'+new Date().toISOString().slice(0,10)+'.json';
   a.click(); URL.revokeObjectURL(a.href);
 };
+const DAY_RE=/^w\d{1,2}d\d{1,2}$/;
+function sanitizeState(obj){
+  const out={days:{},read:{}};
+  if(!obj||typeof obj!=='object'||Array.isArray(obj)) return out;
+  const d=obj.days;
+  if(d&&typeof d==='object'){
+    Object.keys(d).slice(0,300).forEach(k=>{
+      if(!DAY_RE.test(k)) return;
+      const v=d[k];
+      if(!v||typeof v!=='object') return;
+      const raw=Number(v.hours);
+      const hours=(isFinite(raw)&&raw>=0)?Math.min(raw,24):null;
+      out.days[k]={done:v.done===true,hours:hours};
+    });
+  }
+  if(typeof obj.lastAlert==='string'&&obj.lastAlert.length<=32) out.lastAlert=obj.lastAlert;
+  return out;
+}
+
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=ev=>{
   const f=ev.target.files[0]; if(!f) return;
+  if(f.size>262144){ alert('That file is too large to be a progress backup.'); ev.target.value=''; return; }
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&typeof d==='object'){state={days:d.days||{},read:d.read||{}};save();location.reload();}}catch(e){alert('Could not read that file.');}};
+  r.onload=()=>{
+    try{
+      state=sanitizeState(JSON.parse(r.result));
+      save(); location.reload();
+    }catch(e){ alert('Could not read that file.'); }
+  };
   r.readAsText(f); ev.target.value='';
 };
 $('resetBtn').onclick=()=>{if(confirm('Clear all progress? Export first if you want a backup.')){state={days:{},read:{}};save();location.reload();}};
@@ -1113,6 +1154,36 @@ if(eb) eb.onclick=async()=>{
 };
 
 setInterval(tickAlerts,30000);
+
+/* ---------------- installable / offline ---------------- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  const b=$('installBtn');
+  if(b) b.style.display='inline-block';
+});
+
+const ib=$('installBtn');
+if(ib) ib.onclick=async()=>{
+  if(!deferredPrompt){
+    alert('Use your browser menu and choose "Install app" or "Add to Home Screen".');
+    return;
+  }
+  deferredPrompt.prompt();
+  try{ await deferredPrompt.userChoice; }catch(e){}
+  deferredPrompt=null;
+  ib.style.display='none';
+};
+
+window.addEventListener('appinstalled',()=>{
+  const b=$('installBtn');
+  if(b) b.style.display='none';
+});
+
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 
 update();
 </script>
