@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2563eb">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1098,7 +1098,10 @@ function coach(){
 
   const v=$('verdict');
   if(v){
-    if(daysLeft<=0){
+    if(done===0){
+      v.className='verdict bad';
+      v.innerHTML='<b>Nothing is behind you yet.</b> '+daysLeft+' days until you land, '+remaining+' days of work to do. Start the SQL block now and this box turns green.';
+    } else if(daysLeft<=0){
       v.className='verdict bad';
       v.innerHTML='<b>You land this month.</b> What is on your GitHub now is what you walk in with.';
     } else if(need>7){
