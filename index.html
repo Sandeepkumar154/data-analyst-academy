@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analyst Academy</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#2563eb; --accent-soft:#eff6ff; --good:#16a34a; --warn:#b45309; --code:#0f172a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .head{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{font-weight:700;letter-spacing:-.3px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .brand span{background:var(--accent);color:#fff;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px}
+  .pill{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:99px;background:#fff;white-space:nowrap}
+  .pill b{color:var(--ink)}
+  nav{max-width:1080px;margin:0 auto;padding:0 18px 10px;display:flex;gap:6px;overflow-x:auto}
+  nav button{
+    border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;
+    padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  }
+  nav button:hover{background:#eef1f6;color:var(--ink)}
+  nav button.on{background:var(--accent-soft);color:var(--accent);border-color:#dbeafe;font-weight:600}
+  main{max-width:1080px;margin:0 auto;padding:22px 18px 90px}
+  section{display:none}
+  section.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.4px}
+  h2{font-size:17px;margin:26px 0 10px;letter-spacing:-.2px}
+  h3{font-size:14.5px;margin:0}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat b{display:block;font-size:24px;letter-spacing:-.6px}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#16a34a);transition:width .3s}
+  .next{background:var(--accent-soft);border:1px solid #dbeafe;border-radius:12px;padding:14px 16px;margin:14px 0}
+  .next small{color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:11px}
+  .next div{font-size:15.5px;font-weight:600;margin-top:3px}
+  .week{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .weekhead{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#fbfbfc;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600}
+  .wp{font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+  .day{display:grid;grid-template-columns:28px 88px 1fr 62px;gap:8px;align-items:center;padding:7px 14px;border-bottom:1px solid #f3f4f6}
+  .day:last-child{border-bottom:none}
+  .day input[type=checkbox]{width:16px;height:16px;accent-color:var(--good);cursor:pointer;margin:0}
+  .day .d{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .day .l{font-size:13.5px}
+  .day .h{width:100%;padding:3px 5px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;text-align:center}
+  .day.done .l{color:#9ca3af;text-decoration:line-through}
+  details.mod{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  details.mod>summary{padding:14px 16px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center}
+  details.mod>summary::-webkit-details-marker{display:none}
+  details.mod>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+  details.mod[open]>summary::before{transform:rotate(90deg)}
+  details.mod>summary small{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px}
+  .lesson{border-top:1px solid #f3f4f6;padding:16px}
+  .lesson h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
+  .lesson p{margin:8px 0}
+  .lesson ul{margin:8px 0;padding-left:20px}
+  .lesson li{margin:4px 0}
+  pre{background:var(--code);color:#e2e8f0;padding:12px 14px;border-radius:9px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:10px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  p code,li code,td code{background:#eef2f7;color:#0f172a;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  th{background:#f9fafb;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  details.ans{margin:8px 0;background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  details.ans>summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
+  details.ans pre{margin-top:8px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#eef2f7;color:#475569;margin-right:6px}
+  .tag.hi{background:#dcfce7;color:#166534}
+  .tag.warn{background:#fef3c7;color:#92400e}
+  .btn{font:inherit;font-size:13px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .btn:hover{background:#f9fafb}
+  .btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.p:hover{filter:brightness(1.05)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .note{font-size:12.5px;color:var(--muted)}
+  .callout{border-left:3px solid var(--accent);background:#f8fbff;padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13.5px}
+  footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;font-size:12px;color:var(--muted)}
+  .coach-top{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .cd{font-size:36px;font-weight:800;letter-spacing:-1.6px;line-height:1}
+  .cdl{font-size:12px;color:var(--muted);margin-top:2px}
+  .pace{display:flex;gap:24px}
+  .pace b{display:block;font-size:20px;letter-spacing:-.5px}
+  .pace span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .verdict{margin-top:14px;font-size:13.5px;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--line)}
+  .verdict.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .verdict.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+  .daily{margin-top:12px;font-size:13.5px;font-style:italic;color:#374151;border-left:3px solid var(--accent);padding-left:12px}
+  @media(max-width:640px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.day{grid-template-columns:24px 74px 1fr 52px;padding:7px 10px}.day .l{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="brand"><span>DA</span> Data Analyst Academy</div>
+    <div class="pill" id="pill">0% · 0 days</div>
+  </div>
+  <nav id="nav">
+    <button data-t="dash" class="on">Dashboard</button>
+    <button data-t="plan">13-Week Plan</button>
+    <button data-t="learn">Learn</button>
+    <button data-t="practice">Practice</button>
+    <button data-t="interview">Interview</button>
+    <button data-t="projects">Projects</button>
+    <button data-t="resources">Resources</button>
+    <button data-t="glossary">Glossary</button>
+    <button data-t="alerts">Alerts</button>
+  </nav>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="dash" class="on">
+    <h1>Your dashboard</h1>
+    <p class="sub">30 Nov 2026 → 28 Feb 2027 · 91 days · target: junior data analyst in Bahrain</p>
+    <div class="grid g4">
+      <div class="card stat"><b id="sDone">0</b><span>days done</span></div>
+      <div class="card stat"><b id="sPct">0%</b><span>complete</span></div>
+      <div class="card stat"><b id="sHours">0</b><span>hours logged</span></div>
+      <div class="card stat"><b id="sStreak">0</b><span>day streak</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+    <div class="next"><small>Next up</small><div id="nextTask">—</div></div>
+    <div class="card" style="margin-top:12px">
+      <div class="coach-top">
+        <div>
+          <div class="cd" id="cdays">—</div>
+          <div class="cdl">days until you land in Bahrain</div>
+        </div>
+        <div class="pace">
+          <div><b id="paceNeed">—</b><span>days/week needed</span></div>
+          <div><b id="paceNow">—</b><span>your current pace</span></div>
+        </div>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <div id="dailyMsg" class="daily"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn p" id="enableAlerts">Enable daily alerts</button>
+        <span class="note" id="alertState">Alerts off</span>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>The two rules</h3>
+        <p style="margin:8px 0 0;font-size:13.5px">1. AI explains and reviews. It does not write code you submit.<br>
+        2. Never skip two days in a row.</p>
+      </div>
+      <div class="card">
+        <h3>Daily rhythm · 3 hours</h3>
+        <p style="margin:8px 0 0;font-size:13.5px">20 min review · 60 min concept · 120 min build (AI off) · 15 min commit.<br>
+        <span class="note">Short on time? 15 / 25 / 60 / 15.</span></p>
+      </div>
+    </div>
+    <h2>Week progress</h2>
+    <div id="weekBars" class="grid" style="gap:8px"></div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="plan">
+    <h1>13-week plan</h1>
+    <p class="sub">Tick a day when it's done, log hours. Saves automatically in this browser.</p>
+    <div id="weeks"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="exportBtn">Export backup</button>
+      <button class="btn" id="importBtn">Restore</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="btn" id="resetBtn">Reset</button>
+      <span class="note">Export every Sunday.</span>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn">
+    <h1>Learn</h1>
+    <p class="sub">Work top to bottom. Read a lesson, then do the practice questions with the answers hidden.</p>
+    <div id="modules"></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice">
+    <h1>Practice</h1>
+    <p class="sub">Answer out loud before you open the solution. That's the whole point.</p>
+    <h2>SQL drills</h2>
+    <div id="sqlDrills"></div>
+    <h2>Business cases</h2>
+    <div id="cases"></div>
+  </section>
+
+  <!-- INTERVIEW -->
+  <section id="interview">
+    <h1>Interview</h1>
+    <p class="sub">The 8 questions that decide junior analyst interviews.</p>
+    <div class="card" style="margin-bottom:14px">
+      <h3>"Tell me about yourself" — 60 seconds</h3>
+      <p style="font-size:13.5px;margin:8px 0">Use this shape, fill in your own facts:</p>
+      <pre>I'm Sandeep, a B.Tech Computational Science graduate from SRM.
+I spent four months at Wipro working on data preparation and model evaluation.
+Since then I've built two analytics projects: one on oil production and downtime,
+one on equipment maintenance and safety. Both are on my GitHub.
+I work mainly in SQL and Power BI, and I'm looking for a junior analyst
+role where I can own reporting and turn data into decisions.
+I'm based in Bahrain and can start immediately.</pre>
+      <p class="note">The last line is your strongest asset. Say it every time.</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>STAR for behavioural questions</h3>
+      <p style="font-size:13.5px;margin:8px 0"><b>S</b>ituation → <b>T</b>ask → <b>A</b>ction → <b>R</b>esult. 4 sentences, 45 seconds. Always end with a number or a concrete outcome.</p>
+    </div>
+    <div id="interviewQs"></div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <h1>Projects</h1>
+    <p class="sub">Two finished projects beat ten tutorials. These are the two.</p>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Project 1 — Production &amp; Downtime Dashboard</h3>
+      <p class="note">Dataset: Volve (Equinor open North Sea field data) · fallback: any Kaggle oil/gas production dataset · Stack: PostgreSQL + Power BI</p>
+      <ul style="font-size:13.5px">
+        <li>Load raw data and write down every quality issue you find. This is the highest-value part.</li>
+        <li>12 SQL queries: daily production, decline rate, downtime hours, deferred volume, uptime %.</li>
+        <li>4 Power BI pages: executive summary → production trend → downtime &amp; deferment → drill-through.</li>
+        <li>README with 5 findings, each one a sentence a manager could act on.</li>
+      </ul>
+      <div class="callout">Target finding style: "23% of lost production came from 4% of downtime events — the tail is where the money is."</div>
+    </div>
+    <div class="card">
+      <h3>Project 2 — Maintenance &amp; Safety Analytics</h3>
+      <p class="note">Dataset: AI4I 2020 Predictive Maintenance · Stack: SQL + Power BI</p>
+      <ul style="font-size:13.5px">
+        <li>KPIs: failure rate by type, tool wear vs failure, MTBF estimate, cost of downtime (state your assumption).</li>
+        <li>Simple LTIFR calculation on incident data.</li>
+        <li>One page on what the data <i>cannot</i> tell you. That honesty is the differentiator.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section id="resources">
+    <h1>Resources</h1>
+    <p class="sub">Free unless marked. Rule: 1 hour of video per 3 hours of hands-on, maximum.</p>
+    <table>
+      <tr><th>Skill</th><th>Resource</th><th>Cost</th></tr>
+      <tr><td>SQL basics</td><td>sqlbolt.com</td><td>Free</td></tr>
+      <tr><td>SQL analyst level</td><td>mode.com/sql-tutorial · sqlzoo.net</td><td>Free</td></tr>
+      <tr><td>SQL interview</td><td>leetcode.com/studyplan/top-sql-50 · datalemur.com</td><td>Free</td></tr>
+      <tr><td>SQL practice sets</td><td>pgexercises.com</td><td>Free</td></tr>
+      <tr><td>SQL video</td><td>techTFQ (YouTube)</td><td>Free</td></tr>
+      <tr><td>SQL performance</td><td>use-the-index-luke.com</td><td>Free</td></tr>
+      <tr><td>Excel</td><td>Microsoft Learn Excel · ExcelIsFun · Leila Gharani</td><td>Free</td></tr>
+      <tr><td>Power BI</td><td>Microsoft Learn PL-300 path (official)</td><td>Free</td></tr>
+      <tr><td>Power BI tips</td><td>Guy in a Cube (YouTube)</td><td>Free</td></tr>
+      <tr><td>DAX</td><td>sqlbi.com</td><td>Free</td></tr>
+      <tr><td>Python / pandas</td><td>kaggle.com/learn · py4e.com · Telusko</td><td>Free</td></tr>
+      <tr><td>Statistics</td><td>StatQuest (YouTube) · Khan Academy</td><td>Free</td></tr>
+      <tr><td>Visualisation</td><td>FT Visual Vocabulary PDF · data-to-viz.com</td><td>Free</td></tr>
+      <tr><td>Storytelling</td><td>storytellingwithdata.com</td><td>Free</td></tr>
+      <tr><td>Git</td><td>learngitbranching.js.org</td><td>Free</td></tr>
+      <tr><td>Case interviews</td><td>Exponent (YouTube) · Interview Query blog</td><td>Free</td></tr>
+      <tr><td>Mock interviews</td><td>pramp.com</td><td>Free</td></tr>
+      <tr><td>Domain knowledge</td><td>Bapco Energies / Alba / Aramco annual reports</td><td>Free</td></tr>
+      <tr><td>Certification</td><td>Microsoft PL-300 exam</td><td>~₹4,800</td></tr>
+    </table>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section id="glossary">
+    <h1>Glossary</h1>
+    <p class="sub">Learn these cold. Twelve of them will make you sound like an insider.</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>BOQ</td><td>Bill of Quantities — itemised list of materials and work with quantities, used to price a project.</td></tr>
+      <tr><td>Progress % complete</td><td>Physical work done vs planned, usually weighted by value, not by time.</td></tr>
+      <tr><td>Earned Value (EV)</td><td>Budgeted value of work actually completed so far.</td></tr>
+      <tr><td>PV / AC</td><td>Planned Value (budget for work scheduled) / Actual Cost (money spent).</td></tr>
+      <tr><td>CPI</td><td>Cost Performance Index = EV / AC. Below 1 means over budget.</td></tr>
+      <tr><td>SPI</td><td>Schedule Performance Index = EV / PV. Below 1 means behind schedule.</td></tr>
+      <tr><td>MTBF</td><td>Mean Time Between Failures — average running time between breakdowns. Higher is better.</td></tr>
+      <tr><td>MTTR</td><td>Mean Time To Repair — average time to fix. Lower is better.</td></tr>
+      <tr><td>OEE</td><td>Overall Equipment Effectiveness = availability × performance × quality.</td></tr>
+      <tr><td>Downtime hours</td><td>Hours equipment was unavailable for production.</td></tr>
+      <tr><td>Deferred volume</td><td>Production lost because equipment or a well was not available.</td></tr>
+      <tr><td>Uptime %</td><td>Available hours ÷ total hours.</td></tr>
+      <tr><td>LTIFR</td><td>Lost Time Injury Frequency Rate per million hours worked.</td></tr>
+      <tr><td>TRIR</td><td>Total Recordable Incident Rate.</td></tr>
+      <tr><td>Near-miss</td><td>An incident that could have caused harm but didn't.</td></tr>
+      <tr><td>Permit-to-work</td><td>Formal authorisation before hazardous work begins.</td></tr>
+      <tr><td>AFE</td><td>Authorisation for Expenditure — the approval document for a project spend.</td></tr>
+      <tr><td>Capex / Opex</td><td>Capital spend (assets) vs operating spend (running costs).</td></tr>
+      <tr><td>Cost variance</td><td>Budget minus actual. Negative means over budget.</td></tr>
+      <tr><td>JV billing</td><td>Charging costs to a joint-venture partner under a shared agreement.</td></tr>
+      <tr><td>On-time delivery</td><td>% of orders delivered by the promised date.</td></tr>
+      <tr><td>Procurement cycle time</td><td>Days from requisition to goods received.</td></tr>
+      <tr><td>Material wastage</td><td>Material issued minus material consumed or installed.</td></tr>
+    </table>
+  </section>
+
+  <!-- ALERTS -->
+  <section id="alerts">
+    <h1>Alerts that reach you when you're not looking</h1>
+    <p class="sub">A web page can only nag you while it's open. For reminders that arrive when the browser is closed, use the calendar file.</p>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>1 · Phone reminders — the reliable one</h3>
+      <p style="font-size:13.5px;margin:8px 0">Import <code>Study Reminders.ics</code> (on your Desktop) into Google Calendar:</p>
+      <ol style="font-size:13.5px">
+        <li>Google Calendar on a computer → Settings → <b>Import &amp; export</b></li>
+        <li>Select <code>Study Reminders.ics</code> → Import</li>
+        <li>On your phone, keep Google Calendar notifications switched on</li>
+      </ol>
+      <p class="note">Creates a daily 07:00 study block, a 19:00 outreach nudge, a Sunday review, and the four milestone alarms.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>2 · Put it online so it works on your phone</h3>
+      <ol style="font-size:13.5px">
+        <li>Open <b>app.netlify.com/drop</b> on your computer</li>
+        <li>Drag <code>Data Analyst Academy.html</code> onto the page</li>
+        <li>You get a public link in about 10 seconds — open it on your phone and choose <b>Add to Home Screen</b></li>
+      </ol>
+      <p class="note">Free, no account needed to start. GitHub Pages works too if you already have a GitHub account.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>3 · Browser alerts while the page is open</h3>
+      <p style="font-size:13.5px;margin:8px 0">Click <b>Enable daily alerts</b> on the Dashboard. You get one notification a day at 07:00 while this tab is open.</p>
+      <p class="note">Works best when the file is hosted online. Opened directly from the Desktop, some browsers block notifications.</p>
+    </div>
+
+    <div class="card">
+      <h3>4 · Moving progress between devices</h3>
+      <p style="font-size:13.5px;margin:8px 0">Progress lives in the browser you use. Desktop and phone are separate.</p>
+      <p style="font-size:13.5px;margin:8px 0">To move it: <b>Export backup</b> on the Plan tab → send the JSON file to yourself → <b>Restore</b> on the other device.</p>
+      <p class="note">Do this every Sunday. It is also your safety net if browser data gets cleared.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Progress is saved in this browser only. Use Export on the Plan tab for a backup.</footer>
+
+<script>
+/* ---------------- plan data ---------------- */
+const START = new Date(2026,10,30);
+const WEEKS = [
+ {t:'Week 1 — SQL foundations', d:[
+  'Install PostgreSQL + DBeaver, VS Code, Git · SQLBolt 1–3',
+  'SQLBolt 4–6 · AND/OR, IN, LIKE, NULL',
+  'SQLBolt 7–9 · GROUP BY, HAVING',
+  'SQLBolt 10–12 · INNER JOIN, LEFT JOIN',
+  'SQLBolt 13–15 · multi-table joins, self join',
+  'Build schema: customers, orders, products · 10 questions',
+  'Weekly test: redo 5 queries from memory']},
+ {t:'Week 2 — SQL depth', d:[
+  'Subqueries in WHERE and SELECT',
+  'Correlated subqueries',
+  'CTEs (WITH) — rewrite Monday’s queries',
+  'Window functions: ROW_NUMBER, RANK, DENSE_RANK',
+  'Window functions: LAG, LEAD, SUM() OVER',
+  '20 LeetCode SQL Easy',
+  'Review + redo the ones you got wrong']},
+ {t:'Week 3 — SQL applied + pandas', d:[
+  'Date functions, string functions, CASE WHEN',
+  'COALESCE, NULL handling, type casting',
+  'LeetCode SQL 50 — problems 1–17',
+  'LeetCode SQL 50 — problems 18–34',
+  'LeetCode SQL 50 — problems 35–50',
+  'pandas: read_csv, info, describe, filter, groupby',
+  'Review + choose Project 1 dataset']},
+ {t:'Week 4 — Excel + Power BI', d:[
+  'Excel: pivot tables, SUMIFS, COUNTIFS',
+  'Excel: XLOOKUP, INDEX/MATCH, IF/IFS',
+  'Excel: Power Query — clean a messy file',
+  'Power BI: connect data, model, relationships',
+  'Power BI: visuals, slicers, basic DAX',
+  'Build Dashboard #1 (throwaway)',
+  'Review + download Project 1 data']},
+ {t:'Week 5 — Project 1: data + SQL', d:[
+  'Load Volve data, explore the schema',
+  'Clean data, document quality issues',
+  'Write queries 1–4',
+  'Write queries 5–8',
+  'Write queries 9–12',
+  'Validate totals, cross-check the numbers',
+  'Review + outline the README']},
+ {t:'Week 6 — Project 1: dashboard', d:[
+  'Data model + relationships in Power BI',
+  'Page 1: executive summary',
+  'Page 2: production trend',
+  'Page 3: downtime & deferment',
+  'Page 4: drill-through detail',
+  'Polish visuals, slicers, titles',
+  'Review']},
+ {t:'Week 7 — Project 1: ship it', d:[
+  'README: 5 findings',
+  'Architecture diagram + screenshots',
+  'Record 2-min Loom walkthrough',
+  'Publish to GitHub, clean the repo',
+  'LinkedIn post about it',
+  'Send to 2 contacts for feedback',
+  'Review']},
+ {t:'Week 8 — Project 2: maintenance & safety', d:[
+  'Load AI4I dataset, explore',
+  'Clean + define KPIs (MTBF, failure rate)',
+  'Queries 1–5',
+  'Queries 6–10',
+  'Power BI page 1',
+  'Power BI page 2 + LTIFR',
+  'Review']},
+ {t:'Week 9 — Project 2 ship + applications start', d:[
+  'README + findings',
+  'Publish + LinkedIn post',
+  'Resume final (1 page)',
+  'LinkedIn profile rewrite',
+  '10 applications',
+  '10 applications + outreach',
+  'Review + track responses']},
+ {t:'Week 10 — PL-300 study', d:[
+  'MS Learn: prepare the data',
+  'MS Learn: model the data',
+  'MS Learn: visualise the data',
+  'MS Learn: analyse + manage',
+  'Practice test 1',
+  'Practice test 2, review weak areas',
+  'Review']},
+ {t:'Week 11 — Exam + business cases', d:[
+  'Practice test 3 — target ≥ 85%',
+  'Book + sit PL-300',
+  'Business cases 1–7',
+  'Business cases 8–14',
+  'Business cases 15–20',
+  'HackerRank SQL: Intermediate',
+  'Review']},
+ {t:'Week 12 — Mocks + applications', d:[
+  'Mock 1 (record it)',
+  'Review mock, fix weak spots',
+  'Mock 2',
+  'Case drill: “metric dropped 20%”',
+  'Mock 3',
+  '10 applications',
+  'Review']},
+ {t:'Week 13 — Landing prep', d:[
+  'Shortlist 40 companies + addresses',
+  'Message 5 warm contacts',
+  'Print CVs, assemble documents',
+  'Interview logistics + travel prep',
+  'Final portfolio review',
+  '10 applications + follow-ups',
+  'March readiness check']}
+];
+
+/* ---------------- lessons ---------------- */
+const MODULES = [
+{id:'sql', title:'SQL — the 30% that decides everything', lessons:[
+{id:'s1', title:'SELECT, WHERE, ORDER BY, LIMIT', body:`
+<p>SQL runs in a fixed order, which is not the order you write it:</p>
+<pre>FROM  →  WHERE  →  GROUP BY  →  HAVING  →  SELECT  →  ORDER BY  →  LIMIT</pre>
+<p>That single fact explains most beginner errors.</p>
+<pre>SELECT name, salary
+FROM employees
+WHERE salary > 50000
+ORDER BY salary DESC
+LIMIT 5;</pre>
+<p><b>Why it matters:</b> you cannot use a column alias created in <code>SELECT</code> inside <code>WHERE</code>, because <code>WHERE</code> runs first. <code>ORDER BY</code> runs after <code>SELECT</code>, so aliases <i>do</i> work there.</p>
+<details class="ans"><summary>Practice — try before opening</summary>
+<p>1. All employees in department 'IT'.<br>2. The 3 highest paid employees.<br>3. Everyone hired after 1 Jan 2020.</p>
+<pre>-- 1
+SELECT * FROM employees WHERE dept = 'IT';
+-- 2
+SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3;
+-- 3
+SELECT name, hire_date FROM employees WHERE hire_date > '2020-01-01';</pre></details>`},
+{id:'s2', title:'NULL, IN, BETWEEN, LIKE', body:`
+<p><b>NULL is not a value — it is the absence of one.</b> So <code>NULL = NULL</code> is never true. Use <code>IS NULL</code>.</p>
+<pre>SELECT name FROM employees WHERE manager_id IS NULL;   -- correct
+SELECT name FROM employees WHERE manager_id = NULL;    -- returns nothing</pre>
+<p>Other filters:</p>
+<pre>WHERE dept IN ('IT','Finance')
+WHERE salary BETWEEN 30000 AND 60000
+WHERE name LIKE 'A%'      -- starts with A
+WHERE name LIKE '%son'    -- ends with son</pre>
+<div class="callout"><code>NOT IN</code> with a list containing NULL returns no rows. Prefer <code>NOT EXISTS</code> when NULLs are possible.</div>
+<details class="ans"><summary>Practice</summary>
+<p>1. Employees with no manager. 2. Names starting with 'S'. 3. Salary between 30k and 60k.</p>
+<pre>SELECT name FROM employees WHERE manager_id IS NULL;
+SELECT name FROM employees WHERE name LIKE 'S%';
+SELECT name FROM employees WHERE salary BETWEEN 30000 AND 60000;</pre></details>`},
+{id:'s3', title:'GROUP BY and HAVING', body:`
+<p><code>GROUP BY</code> collapses rows. Every column in <code>SELECT</code> must be either grouped or aggregated.</p>
+<pre>SELECT dept, COUNT(*) AS headcount, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY dept
+HAVING AVG(salary) > 50000
+ORDER BY avg_salary DESC;</pre>
+<p><b>WHERE vs HAVING:</b> <code>WHERE</code> filters rows <i>before</i> grouping. <code>HAVING</code> filters groups <i>after</i>. Using them the wrong way round is the most common SQL interview mistake.</p>
+<details class="ans"><summary>Practice</summary>
+<p>1. Headcount per department. 2. Departments where average salary exceeds 50k. 3. The department with the highest total salary.</p>
+<pre>SELECT dept, COUNT(*) FROM employees GROUP BY dept;
+SELECT dept, AVG(salary) FROM employees GROUP BY dept HAVING AVG(salary) > 50000;
+SELECT dept, SUM(salary) AS total FROM employees GROUP BY dept ORDER BY total DESC LIMIT 1;</pre></details>`},
+{id:'s4', title:'JOINs — including "customers with no orders"', body:`
+<p><code>INNER JOIN</code> keeps only matching rows. <code>LEFT JOIN</code> keeps all rows from the left table, filling NULLs where there's no match.</p>
+<pre>SELECT c.name, COUNT(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name
+ORDER BY orders DESC;</pre>
+<p>The classic interview question — <b>find customers with no orders</b>:</p>
+<pre>SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;</pre>
+<p>This is also your <b>data quality check</b> for orphan records: orders pointing at customers who don't exist.</p>
+<details class="ans"><summary>Practice</summary>
+<p>1. Every customer with their order count, including zero. 2. Orders with customer names. 3. Orders whose customer no longer exists.</p>
+<pre>SELECT c.name, COUNT(o.id)
+FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name;
+
+SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;
+
+SELECT o.id FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
+WHERE c.id IS NULL;</pre></details>`},
+{id:'s5', title:'Subqueries', body:`
+<p>A subquery is a query inside a query. Use it when you need an aggregate before filtering.</p>
+<pre>-- employees earning more than the company average
+SELECT name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);</pre>
+<p><b>Correlated</b> subqueries reference the outer row — powerful but slower:</p>
+<pre>-- employees earning more than their own department's average
+SELECT e.name, e.salary, e.dept
+FROM employees e
+WHERE e.salary > (
+  SELECT AVG(salary) FROM employees x WHERE x.dept = e.dept
+);</pre>
+<details class="ans"><summary>Practice</summary>
+<p>1. Second highest salary. 2. Employees above their department average.</p>
+<pre>SELECT MAX(salary) FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+
+SELECT e.name FROM employees e
+WHERE e.salary > (SELECT AVG(salary) FROM employees x WHERE x.dept = e.dept);</pre></details>`},
+{id:'s6', title:'CTEs — readable queries', body:`
+<p>A CTE (<code>WITH</code>) names a subquery so you can reuse it. Interviewers read this as "this person writes maintainable SQL."</p>
+<pre>WITH dept_avg AS (
+  SELECT dept, AVG(salary) AS avg_salary
+  FROM employees
+  GROUP BY dept
+)
+SELECT e.name, e.dept, e.salary, d.avg_salary
+FROM employees e
+JOIN dept_avg d ON d.dept = e.dept
+WHERE e.salary > d.avg_salary;</pre>
+<p>Rule of thumb: if you nest more than one subquery, convert it to a CTE. It costs nothing and reads far better.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Rewrite the correlated-subquery example as a CTE. Then: top earner per department.</p>
+<pre>WITH ranked AS (
+  SELECT name, dept, salary,
+         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn
+  FROM employees
+)
+SELECT name, dept, salary FROM ranked WHERE rn = 1;</pre></details>`},
+{id:'s7', title:'Window functions — the differentiator', body:`
+<p>Window functions calculate across a set of rows <b>without collapsing them</b>. This is the single most tested "advanced" SQL topic for analysts.</p>
+<pre>SELECT name, dept, salary,
+       ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn,
+       RANK()       OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk,
+       DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS drnk
+FROM employees;</pre>
+<p><b>ROW_NUMBER</b> always 1,2,3. <b>RANK</b> skips after ties (1,1,3). <b>DENSE_RANK</b> does not (1,1,2).</p>
+<p>Running totals and month-over-month change:</p>
+<pre>SELECT month, revenue,
+       SUM(revenue) OVER (ORDER BY month) AS running_total,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change
+FROM monthly_sales;</pre>
+<div class="callout">"Top N per group" is the most common real interview question. The pattern is always: <code>ROW_NUMBER() OVER (PARTITION BY group ORDER BY metric DESC)</code>, then filter <code>rn &lt;= N</code> in an outer query or CTE.</div>
+<details class="ans"><summary>Practice</summary>
+<p>1. Rank employees within each department by salary. 2. Running total of monthly revenue. 3. Month-over-month change.</p>
+<pre>SELECT name, dept, salary,
+  ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn
+FROM employees;
+
+SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) FROM monthly_sales;
+SELECT month, revenue - LAG(revenue) OVER (ORDER BY month) AS chg FROM monthly_sales;</pre></details>`},
+{id:'s8', title:'CASE, dates, strings', body:`
+<p><code>CASE</code> is if/else inside SQL. You'll use it constantly for bucketing.</p>
+<pre>SELECT name, salary,
+  CASE WHEN salary >= 80000 THEN 'High'
+       WHEN salary >= 50000 THEN 'Mid'
+       ELSE 'Low' END AS band
+FROM employees;</pre>
+<p>Dates and strings:</p>
+<pre>SELECT EXTRACT(YEAR FROM hire_date) AS yr,
+       DATE_TRUNC('month', order_date) AS mth,
+       UPPER(name), TRIM(dept), LENGTH(name)
+FROM employees;</pre>
+<p><b>Careful:</b> <code>DATE_TRUNC</code> and <code>EXTRACT</code> are PostgreSQL. SQL Server uses <code>DATEPART</code> / <code>FORMAT</code>. Say which database you used — interviewers notice.</p>
+<details class="ans"><summary>Practice</summary>
+<p>1. Salary bands. 2. Hire year per employee. 3. Count of hires per year.</p>
+<pre>SELECT name, CASE WHEN salary>=80000 THEN 'High' WHEN salary>=50000 THEN 'Mid' ELSE 'Low' END FROM employees;
+SELECT name, EXTRACT(YEAR FROM hire_date) FROM employees;
+SELECT EXTRACT(YEAR FROM hire_date) AS yr, COUNT(*) FROM employees GROUP BY 1 ORDER BY 1;</pre></details>`},
+{id:'s9', title:'Data quality checks — your real edge', body:`
+<p>Every project should start with these five checks. Documenting them is what makes you look senior.</p>
+<pre>-- 1. duplicates
+SELECT email, COUNT(*) FROM customers GROUP BY email HAVING COUNT(*) > 1;
+
+-- 2. unexpected nulls
+SELECT COUNT(*) FILTER (WHERE email IS NULL) AS null_emails FROM customers;
+
+-- 3. orphan records
+SELECT o.id FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id WHERE c.id IS NULL;
+
+-- 4. impossible values
+SELECT * FROM orders WHERE amount < 0;
+
+-- 5. date sanity
+SELECT * FROM orders WHERE order_date > CURRENT_DATE;</pre>
+<div class="callout">In your README, write: "Found 214 duplicate customer IDs (1.8%). Merged to the earliest record and flagged the rest." That sentence is worth more than a whole dashboard.</div>
+<details class="ans"><summary>Practice</summary>
+<p>Write all five checks against the <code>orders</code> table. Then write one sentence describing what you'd do about each finding.</p></details>`}
+]},
+
+{id:'excel', title:'Excel — where industrial companies actually live', lessons:[
+{id:'e1', title:'Pivot tables', body:`
+<p>Select your data → Insert → PivotTable. Then drag:</p>
+<ul>
+<li><b>Rows</b> — the thing you're grouping by (supplier, month, department)</li>
+<li><b>Columns</b> — a second grouping (year, region)</li>
+<li><b>Values</b> — the number (sum of cost, count of orders)</li>
+<li><b>Filters</b> — slicers for interactivity</li>
+</ul>
+<p>Two settings that make you look competent immediately: <b>Show Values As → % of Grand Total</b>, and <b>Group dates by Month/Quarter</b> instead of raw dates.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Take any sales CSV. Build: revenue by month, revenue by region, and % of total by product. Then answer: which product is growing and which is shrinking?</p></details>`},
+{id:'e2', title:'SUMIFS, COUNTIFS, XLOOKUP', body:`
+<pre>=SUMIFS(cost_range, supplier_range, "BAMCO", month_range, "Jan")
+=COUNTIFS(status_range, "Late", region_range, "North")
+=XLOOKUP(A2, supplier_ids, supplier_names, "not found")</pre>
+<p><code>SUMIFS</code> sums where <i>all</i> conditions match. <code>COUNTIFS</code> counts. <code>XLOOKUP</code> replaces <code>VLOOKUP</code> and doesn't break when columns move.</p>
+<p><b>Common test:</b> "total spend per supplier for Q1, only orders over 1,000." That's <code>SUMIFS</code> with three criteria.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Build a supplier scorecard: total spend, order count, and average delay per supplier, then rank them.</p></details>`},
+{id:'e3', title:'Power Query — cleaning without formulas', body:`
+<p>Data → Get Data → From Text/CSV. Then in Power Query:</p>
+<ul>
+<li><b>Remove duplicates</b> — select the key column first</li>
+<li><b>Change type</b> — force dates and numbers, don't trust auto-detect</li>
+<li><b>Replace values</b> — fix "N/A", "-", blank strings</li>
+<li><b>Unpivot columns</b> — turn wide month columns into a tidy long table. This is the skill that separates people who know Excel from people who know data.</li>
+</ul>
+<p>Every step is recorded and re-runs on refresh. That's the point — it's repeatable, unlike hand-editing.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Take a wide file (Jan, Feb, Mar as columns), unpivot to Month/Value, remove duplicates, fix types, and load to a pivot table.</p></details>`}
+]},
+
+{id:'pbi', title:'Power BI — the tool Bahrain actually asks for', lessons:[
+{id:'p1', title:'Data model and star schema', body:`
+<p>Don't load one giant flat table. Split it:</p>
+<ul>
+<li><b>Fact table</b> — events with numbers: orders, transactions, production readings</li>
+<li><b>Dimension tables</b> — descriptions: customer, product, date, asset</li>
+</ul>
+<p>Then create <b>one-to-many relationships</b> from each dimension to the fact. This is a star schema, and it's what makes DAX fast and correct.</p>
+<p><b>Always create a separate Date table</b> and mark it as a date table. Without it, time intelligence doesn't work.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Model your project data: one fact table, three dimensions, a Date table, and relationships. Screenshot the model view for your README.</p></details>`},
+{id:'p2', title:'DAX basics', body:`
+<pre>Total Revenue = SUM(orders[amount])
+
+Order Count = COUNTROWS(orders)
+
+Avg Order Value = DIVIDE([Total Revenue], [Order Count])
+
+Late Orders = CALCULATE(
+    COUNTROWS(orders),
+    orders[status] = "Late"
+)
+
+Late % = DIVIDE([Late Orders], [Order Count])</pre>
+<p><b>CALCULATE</b> is the one function that matters. It changes the filter context — everything else is arithmetic around it.</p>
+<p>Always use <code>DIVIDE()</code>, never <code>/</code>. It handles divide-by-zero without an error.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Build: Total Revenue, Order Count, Avg Order Value, Late %, and Revenue YoY %. Then explain each one out loud in one sentence.</p></details>`},
+{id:'p3', title:'Visuals and layout', body:`
+<p>Four pages, each answering one question:</p>
+<ol>
+<li><b>Executive summary</b> — 4 KPI cards, one trend line, one clear headline</li>
+<li><b>Trend</b> — line chart over time, with a comparison period</li>
+<li><b>Breakdown</b> — bar chart sorted descending (never alphabetical)</li>
+<li><b>Detail</b> — a table with drill-through, for people who want the rows</li>
+</ol>
+<p>Rules that instantly improve any dashboard:</p>
+<ul>
+<li>Sort bar charts by value, not by name</li>
+<li>Kill the pie chart unless there are 2–3 slices</li>
+<li>Every page gets a title that states the finding, not the topic: "Downtime concentrated in 4 assets" beats "Downtime Analysis"</li>
+<li>Remove gridlines and borders you don't need</li>
+</ul>
+<details class="ans"><summary>Practice</summary>
+<p>Take your Project 1 dashboard and rewrite all four page titles as sentences. Notice how much clearer it becomes.</p></details>`}
+]},
+
+{id:'py', title:'Python and pandas — supporting cast', lessons:[
+{id:'py1', title:'Load and inspect', body:`
+<pre>import pandas as pd
+
+df = pd.read_csv('data.csv')
+df.shape          # (rows, cols)
+df.info()         # types + nulls
+df.describe()     # numeric summary
+df.head()         # first rows
+df.isna().sum()   # nulls per column
+df.duplicated(subset=['id']).sum()</pre>
+<p>Always inspect before you touch. Most "analysis" is really "discovering the data is broken."</p>
+<details class="ans"><summary>Practice</summary>
+<p>Load any CSV and answer: how many rows, which columns have nulls, are there duplicates on the ID column?</p></details>`},
+{id:'py2', title:'Filter, group, merge', body:`
+<pre>df[df['amount'] > 1000]
+
+df.groupby('supplier')['amount'].agg(['sum','mean','count'])
+
+df.groupby('month')['revenue'].sum().reset_index()
+
+merged = orders.merge(customers, left_on='customer_id', right_on='id', how='left')
+
+merged[merged['name'].isna()]   # orphans</pre>
+<p>If you can do these five things, you can do 80% of real pandas work. Deep pandas knowledge is not required for an analyst role — SQL is.</p>
+<details class="ans"><summary>Practice</summary>
+<p>Reproduce three of your SQL queries in pandas. Notice which is easier — that's a real interview talking point.</p></details>`}
+]},
+
+{id:'stats', title:'Statistics — conceptual only', lessons:[
+{id:'st1', title:'Mean vs median', body:`
+<p>The mean is pulled by outliers. The median isn't.</p>
+<p>Salaries: 20k, 22k, 25k, 28k, 300k. Mean = 79k. Median = 25k. Which one describes the team? The median.</p>
+<p><b>Rule:</b> skewed data (salaries, house prices, downtime) → report the median. Symmetric data → mean is fine.</p>
+<p><b>Interview question:</b> "Average order value went up 40% but revenue fell. How?" Because a few huge orders moved the mean while most orders got smaller. Check the median and the distribution.</p>`},
+{id:'st2', title:'Standard deviation and distribution', body:`
+<p>Standard deviation = typical distance from the mean. Small SD = consistent, large SD = volatile.</p>
+<p>In a roughly normal distribution: ~68% of values fall within 1 SD of the mean, ~95% within 2 SD.</p>
+<p><b>Why a manager cares:</b> two suppliers with the same average delivery time but very different SD are not equally good. The volatile one breaks your schedule.</p>
+<p>Always look at the distribution, not just the average. A histogram takes 10 seconds and prevents most bad conclusions.</p>`},
+{id:'st3', title:'Correlation vs causation', body:`
+<p>Correlation means two things move together. It does not mean one causes the other.</p>
+<p>Three explanations for any correlation:</p>
+<ol>
+<li>A causes B</li>
+<li>B causes A</li>
+<li><b>C causes both</b> (a confounder) — the most common</li>
+</ol>
+<p>Ice cream sales and drowning deaths correlate. Cause: summer.</p>
+<p><b>In an interview,</b> when you see a correlation, say: "Before concluding anything I'd check for a common driver — seasonality, a policy change, or a mix shift." That one sentence marks you as careful.</p>
+<div class="callout">Simpson's paradox: a trend can reverse when you split by group. Always check segment-level numbers before reporting a total.</div>`},
+{id:'st4', title:'Sampling bias and p-values', body:`
+<p><b>Sampling bias:</b> your data doesn't represent the population. Surveying only people who replied to an email surveys... people who reply to emails.</p>
+<p>Common forms you'll actually meet: survivorship bias (only successful projects are in the system), selection bias (only customers who complained), time bias (comparing a full month to a half month).</p>
+<p><b>p-value in plain English:</b> the probability of seeing a result this extreme if there were no real effect. Below 0.05 is conventionally "unlikely to be chance." It is <i>not</i> the probability that your conclusion is right.</p>
+<p>You will rarely calculate one. You will often be asked what it means. Answer in one sentence and move on.</p>`}
+]},
+
+{id:'biz', title:'Business thinking — the round that eliminates people', lessons:[
+{id:'b1', title:'The 4-step investigation framework', body:`
+<p>When asked "revenue dropped 20% — what do you do?", never guess. Walk these four steps out loud:</p>
+<ol>
+<li><b>Is the data right?</b> Missing days, a broken feed, a definition change, a timezone bug. Check before analysing.</li>
+<li><b>Segment it.</b> By time (when did it start?), geography, product, channel, customer type. Find where the drop is concentrated.</li>
+<li><b>Find the operational cause.</b> Stock-out, price change, campaign ended, competitor launch, system outage, seasonality.</li>
+<li><b>Confirm with a second source.</b> Don't report a single chart as fact.</li>
+</ol>
+<div class="callout">Interviewers are not testing whether you guess right. They're testing whether you have a structure. Say the four steps, then apply them.</div>
+<details class="ans"><summary>Practice — say this out loud, 90 seconds</summary>
+<p>"First I'd confirm the data is complete and the definition hasn't changed. Then I'd split the drop by time, region, product and customer segment to see where it's concentrated. Then I'd check the operational reasons — pricing, stock, campaigns, outages. Finally I'd confirm with a second data source before reporting."</p></details>`},
+{id:'b2', title:'Metrics you must be able to define', body:`
+<table>
+<tr><th>Metric</th><th>Definition</th><th>Trap</th></tr>
+<tr><td>Revenue</td><td>Money from sales, net of returns</td><td>Gross vs net is a definition choice — always ask</td></tr>
+<tr><td>Gross margin</td><td>(Revenue − COGS) / Revenue</td><td>What's in COGS varies by company</td></tr>
+<tr><td>Churn</td><td>Customers lost ÷ customers at start</td><td>Logo churn vs revenue churn are different</td></tr>
+<tr><td>Retention</td><td>Customers still active ÷ cohort</td><td>Must be cohort-based, not a snapshot</td></tr>
+<tr><td>CAC</td><td>Sales + marketing spend ÷ new customers</td><td>Which costs you include</td></tr>
+<tr><td>Conversion</td><td>Conversions ÷ eligible users</td><td>The denominator is the whole argument</td></tr>
+<tr><td>ARPU</td><td>Revenue ÷ active users</td><td>Which users count as active</td></tr>
+<tr><td>On-time delivery</td><td>Orders delivered by promised date ÷ total</td><td>Promised date vs requested date</td></tr>
+</table>
+<p><b>Golden rule:</b> when someone gives you a metric, ask "how is it defined, and who decided that?" That question alone makes you sound experienced.</p>`},
+{id:'b3', title:'Ten cases to rehearse', body:`
+<p>Answer each in 60–90 seconds, out loud, using the four-step framework.</p>
+<ol>
+<li>Revenue dropped 20% this month. What do you do?</li>
+<li>Average order value is up but order count is down. Is that good?</li>
+<li>Your dashboard says 1,000 sales, finance says 980. Who's right?</li>
+<li>Which supplier should we drop?</li>
+<li>How would you measure whether a new report is useful?</li>
+<li>Downtime is high but production is on target. Explain.</li>
+<li>Marketing wants to claim a campaign worked. How do you check?</li>
+<li>Two regions have the same revenue but very different profitability. Why might that be?</li>
+<li>How would you spot a data quality problem before it reaches a report?</li>
+<li>You have one week and three competing requests. How do you prioritise?</li>
+</ol>
+<div class="callout">Q10 is really about judgement: impact × urgency ÷ effort, and always confirm the ask with the person who owns the decision.</div>`}
+]}
+];
+
+/* ---------------- practice ---------------- */
+const SQL_DRILLS = [
+{q:'Write a query for the top 5 suppliers by late-delivery rate, with at least 20 orders each.', a:`SELECT supplier_id,
+       COUNT(*) FILTER (WHERE status = 'Late') * 1.0 / COUNT(*) AS late_rate,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY supplier_id
+HAVING COUNT(*) >= 20
+ORDER BY late_rate DESC
+LIMIT 5;`},
+{q:'Find customers who placed no orders in the last 90 days.', a:`SELECT c.id, c.name
+FROM customers c
+LEFT JOIN orders o
+  ON o.customer_id = c.id
+ AND o.order_date >= CURRENT_DATE - INTERVAL '90 days'
+WHERE o.id IS NULL;`},
+{q:'Find duplicate customer records by email.', a:`SELECT email, COUNT(*) AS n
+FROM customers
+GROUP BY email
+HAVING COUNT(*) > 1
+ORDER BY n DESC;`},
+{q:'Top 3 products by revenue within each category.', a:`WITH ranked AS (
+  SELECT category, product, SUM(amount) AS revenue,
+         ROW_NUMBER() OVER (PARTITION BY category ORDER BY SUM(amount) DESC) AS rn
+  FROM orders
+  GROUP BY category, product
+)
+SELECT * FROM ranked WHERE rn <= 3;`},
+{q:'Month-over-month change in revenue.', a:`SELECT month, revenue,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS change,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS pct_change
+FROM monthly_revenue;`},
+{q:'Find the second highest salary.', a:`SELECT MAX(salary) FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);`},
+{q:'Employees earning more than their department average.', a:`SELECT e.name, e.dept, e.salary
+FROM employees e
+WHERE e.salary > (SELECT AVG(salary) FROM employees x WHERE x.dept = e.dept);`},
+{q:'Running total of daily production.', a:`SELECT day, production,
+       SUM(production) OVER (ORDER BY day) AS running_total
+FROM daily_production;`},
+{q:'Which assets had downtime on more than 10 days?', a:`SELECT asset_id, COUNT(DISTINCT downtime_date) AS days_down
+FROM downtime_events
+GROUP BY asset_id
+HAVING COUNT(DISTINCT downtime_date) > 10
+ORDER BY days_down DESC;`},
+{q:'Orders whose customer record no longer exists.', a:`SELECT o.id, o.customer_id
+FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id
+WHERE c.id IS NULL;`}
+];
+
+const CASES = [
+{q:'Revenue fell 20% month over month. Walk me through your investigation.', a:'1) Check data completeness and any definition change. 2) Segment by time, region, product, channel, customer type to locate the drop. 3) Identify the operational cause: stock-out, price change, campaign end, outage, seasonality. 4) Confirm with a second source before reporting. State the framework first, then apply it.'},
+{q:'Average order value rose 40% but total revenue fell. How?', a:'A few very large orders pulled the mean up while most orders got smaller and the order count dropped. Check median order value, order count, and the distribution. This is why you report median on skewed data.'},
+{q:'Your dashboard shows 1,000 sales; finance says 980. What do you do?', a:'Do not assume either is wrong. Compare definitions: date range (order date vs invoice date), cancelled/returned orders, timezone cutoffs, currency conversion, and whether one source includes intercompany or test records. Reconcile row by row on a sample, then agree the definition with finance.'},
+{q:'How would you decide which supplier to drop?', a:'Build a scorecard: on-time delivery %, average delay, defect/return rate, price vs market, spend concentration, and lead-time volatility. Rank on a weighted score, then check switching cost and single-source risk before recommending. Data alone does not decide — dependency does.'},
+{q:'Downtime is high but production is on target. Explain how that is possible.', a:'Production can still hit target if downtime hit non-critical assets, occurred in low-demand periods, or was offset by running above rated capacity elsewhere. Check whether downtime is measured in calendar hours or operating hours, and whether deferred volume was actually lost or recovered later.'},
+{q:'Marketing claims a campaign worked. How do you verify?', a:'Look for a control group. Without one, compare against a pre-period baseline and check for confounders: seasonality, a price change, a competitor exit, or a simultaneous channel push. Segment the effect by new vs returning customers. Correlation is not causation without a control.'},
+{q:'Two regions have equal revenue but very different profit. Why?', a:'Different product mix, discount levels, logistics or freight cost, labour cost, returns rate, or currency effects. Break down revenue into volume × price and then subtract cost components per region.'},
+{q:'How would you catch a data quality problem before it reaches a report?', a:'Automated checks: row counts vs expected range, null rates on key fields, duplicate keys, referential integrity (orphans), impossible values (negative amounts, future dates), and a freshness check on the latest timestamp. Alert on thresholds rather than eyeballing.'},
+{q:'You have one week and three competing requests. How do you prioritise?', a:'Score each on business impact, urgency/deadline, and effort. Confirm priorities with the person who owns the decision rather than guessing. Deliver the highest impact per effort first, and tell the others when they will get theirs — silence is what damages trust.'},
+{q:'How would you measure whether a new report is actually useful?', a:'Usage (views, unique users, repeat visits), whether decisions reference it, time saved versus the manual alternative, and whether it is still opened after a month. A report nobody opens is a cost, not an asset.'}
+];
+
+const INTERVIEW_QS = [
+{q:'Write a query: top 5 suppliers by late-delivery rate, minimum 20 orders each.', a:'GROUP BY supplier, COUNT(*) FILTER (WHERE status = \'Late\') / COUNT(*), HAVING COUNT(*) >= 20, ORDER BY rate DESC, LIMIT 5. See the Practice tab for the full query.'},
+{q:'WHERE vs HAVING — and why does the order matter?', a:'WHERE filters rows before grouping; HAVING filters groups after aggregation. SQL executes FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT, so you cannot filter on an aggregate in WHERE.'},
+{q:'What is MTBF, how did you estimate it, and what are its limits?', a:'Mean Time Between Failures = total operating hours ÷ number of failures. I estimated it from timestamps between failure events. Limits: it assumes a constant failure rate, ignores severity and cost, and is misleading if the observation window is short or data is censored.'},
+{q:'Walk me through page 1 of your dashboard — why those four visuals?', a:'Page 1 answers "are we on track?" — so KPI cards for production, uptime, deferred volume and downtime hours, plus one trend line with a comparison period. Everything else lives on later pages. Explain the question each visual answers, not the chart type.'},
+{q:'Production dropped 30% month over month. How do you investigate?', a:'Data quality first (missing days, definition change), then segment by asset, region and time to locate the drop, then the operational cause (shutdown, maintenance, demand, outage), then confirm with a second source.'},
+{q:'You find duplicate records in the source. What do you do?', a:'Quantify them, identify the key that defines a duplicate, check whether they are true duplicates or legitimate repeat events, then merge keeping the earliest or most complete record and flag the rest. Document the rule and the count in the README — never silently delete.'},
+{q:'Why Power BI here instead of Excel?', a:'Volume, refresh and sharing: the model handles more rows, refreshes from source on a schedule, and gives a single governed definition instead of many copies of a workbook. Excel is still right for one-off analysis and for users who need to touch the numbers.'},
+{q:'If you rebuilt this project, what would you change?', a:'Name a real weakness — a data source you would replace, a metric definition you would confirm with the business, a page you would delete, or a validation step you skipped. Honest self-critique reads as senior; "nothing" reads as junior.'}
+];
+
+/* ---------------- state ---------------- */
+const KEY='daa.v1';
+let state={days:{},read:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object'){state={days:s.days||{},read:s.read||{}};}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+const $=id=>document.getElementById(id);
+const addDays=(b,n)=>{const d=new Date(b);d.setDate(d.getDate()+n);return d;};
+const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* nav */
+$('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  window.scrollTo({top:0,behavior:'instant'});
+});
+
+/* build plan */
+const TOTAL=WEEKS.reduce((n,w)=>n+w.d.length,0);
+$('weeks').innerHTML=WEEKS.map((w,wi)=>{
+  const rows=w.d.map((label,di)=>{
+    const id='w'+(wi+1)+'d'+(di+1), s=state.days[id]||{}, date=addDays(START,wi*7+di);
+    return '<div class="day'+(s.done?' done':'')+'" data-id="'+id+'">'+
+      '<input type="checkbox" class="chk"'+(s.done?' checked':'')+' aria-label="done">'+
+      '<span class="d">'+fmt(date)+'</span>'+
+      '<span class="l">'+esc(label)+'</span>'+
+      '<input type="number" class="h" min="0" max="12" step="0.5" value="'+(s.hours==null?'':s.hours)+'" placeholder="h" aria-label="hours">'+
+    '</div>';
+  }).join('');
+  return '<div class="week"><div class="weekhead"><span>'+esc(w.t)+'</span><span class="wp" data-wp="'+wi+'">0/7</span></div>'+rows+'</div>';
+}).join('');
+
+$('weeks').addEventListener('change',e=>{
+  const row=e.target.closest('.day'); if(!row) return;
+  const id=row.dataset.id; state.days[id]=state.days[id]||{};
+  if(e.target.classList.contains('chk')){state.days[id].done=e.target.checked;row.classList.toggle('done',e.target.checked);}
+  if(e.target.classList.contains('h')) state.days[id].hours=e.target.value===''?null:Number(e.target.value);
+  save(); update();
+});
+
+/* build lessons */
+$('modules').innerHTML=MODULES.map(m=>
+  '<details class="mod"><summary>'+esc(m.title)+'<small>'+m.lessons.length+' lessons</small></summary>'+
+  m.lessons.map(l=>'<div class="lesson"><h4>'+esc(l.title)+'</h4>'+l.body+'</div>').join('')+
+  '</details>'
+).join('');
+
+/* practice */
+$('sqlDrills').innerHTML=SQL_DRILLS.map((d,i)=>
+  '<div class="card" style="margin-bottom:10px"><div style="font-size:13.5px"><span class="tag">Q'+(i+1)+'</span>'+esc(d.q)+'</div>'+
+  '<details class="ans"><summary>Show solution</summary><pre>'+esc(d.a)+'</pre></details></div>'
+).join('');
+
+$('cases').innerHTML=CASES.map((c,i)=>
+  '<div class="card" style="margin-bottom:10px"><div style="font-size:13.5px"><span class="tag warn">C'+(i+1)+'</span>'+esc(c.q)+'</div>'+
+  '<details class="ans"><summary>Model answer</summary><p style="font-size:13.5px;margin:8px 0 0">'+esc(c.a)+'</p></details></div>'
+).join('');
+
+$('interviewQs').innerHTML=INTERVIEW_QS.map((c,i)=>
+  '<div class="card" style="margin-bottom:10px"><div style="font-size:13.5px"><span class="tag hi">Q'+(i+1)+'</span>'+esc(c.q)+'</div>'+
+  '<details class="ans"><summary>Model answer</summary><p style="font-size:13.5px;margin:8px 0 0">'+esc(c.a)+'</p></details></div>'
+).join('');
+
+/* update stats */
+function update(){
+  let done=0,hours=0; const weekDone=WEEKS.map(()=>0); const all=[];
+  WEEKS.forEach((w,wi)=>w.d.forEach((label,di)=>{
+    const id='w'+(wi+1)+'d'+(di+1), s=state.days[id]||{}, date=addDays(START,wi*7+di);
+    all.push({id,wi,label,date,done:!!s.done});
+    if(s.done){done++;weekDone[wi]++;}
+    if(typeof s.hours==='number') hours+=s.hours;
+  }));
+  $('sDone').textContent=done;
+  $('sPct').textContent=Math.round(done/TOTAL*100)+'%';
+  $('sHours').textContent=Math.round(hours*10)/10;
+  $('barFill').style.width=(done/TOTAL*100)+'%';
+  $('pill').innerHTML='<b>'+Math.round(done/TOTAL*100)+'%</b> · '+done+' days';
+  document.querySelectorAll('[data-wp]').forEach(n=>n.textContent=weekDone[+n.dataset.wp]+'/7');
+
+  const midnight=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime();};
+  const t=midnight(new Date());
+  const past=all.filter(d=>midnight(d.date)<=t);
+  let i=past.length-1;
+  if(i>=0&&midnight(past[i].date)===t&&!past[i].done) i--;
+  let st=0; for(;i>=0;i--){if(past[i].done) st++;else break;}
+  $('sStreak').textContent=st;
+
+  const n=all.find(d=>!d.done);
+  $('nextTask').textContent=n?(fmt(n.date)+' — '+n.label):'All 91 days complete. Go get the job.';
+
+  $('weekBars').innerHTML=WEEKS.map((w,wi)=>{
+    const p=Math.round(weekDone[wi]/7*100);
+    return '<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-bottom:3px"><span>'+esc(w.t)+'</span><span>'+weekDone[wi]+'/7</span></div>'+
+      '<div class="bar" style="height:7px"><div style="width:'+p+'%"></div></div></div>';
+  }).join('');
+
+  coach();
+}
+
+/* export / import / reset */
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='data-analyst-progress-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&typeof d==='object'){state={days:d.days||{},read:d.read||{}};save();location.reload();}}catch(e){alert('Could not read that file.');}};
+  r.readAsText(f); ev.target.value='';
+};
+$('resetBtn').onclick=()=>{if(confirm('Clear all progress? Export first if you want a backup.')){state={days:{},read:{}};save();location.reload();}};
+
+/* ---------------- coach ---------------- */
+const LAND = new Date(2027,2,1);
+const MSGS = [
+ 'The interview is 90 seconds long. Either you can explain your query or you cannot.',
+ 'Nobody is coming to check on you. That is the whole problem and the whole opportunity.',
+ 'One query today. That is the entire requirement.',
+ 'Your parents network opens a door. Your portfolio is what walks through it.',
+ 'A fresher with two defensible projects beats a fresher with ten certificates.',
+ 'You are not behind because you started late. You are behind because you stopped.',
+ 'Skip today and you will skip Thursday too. That is how it always goes.',
+ 'The dashboard does not need to be beautiful. It needs to be explainable.',
+ 'You cannot copy your way through a live SQL test.',
+ 'Count the days. Then count how many you have actually used.',
+ 'Every day you do not commit is a day you have to explain later.',
+ 'Depth on six things beats shallow on twenty.',
+ 'The person who gets this job is not the smartest. It is the one still going in February.',
+ 'Write one sentence about what you learned. That is the habit.',
+ 'If you cannot explain it out loud, you do not know it yet.',
+ 'Your competition is a Bahraini graduate with a government subsidy. You have to be visibly better.',
+ 'Two hours today. Not perfect. Just done.',
+ 'You already know what to do. The only question is whether you do it before 11am.',
+ 'Nobody remembers the day you skipped. They just notice you never got good.',
+ 'You said you wanted to prove yourself. This is the proving.'
+];
+
+function coach(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const land=new Date(LAND); land.setHours(0,0,0,0);
+  const daysLeft=Math.max(0,Math.round((land-now)/864e5));
+  const cd=$('cdays'); if(cd) cd.textContent=daysLeft;
+
+  let done=0;
+  WEEKS.forEach((w,wi)=>w.d.forEach((label,di)=>{
+    const id='w'+(wi+1)+'d'+(di+1);
+    if(state.days[id]&&state.days[id].done) done++;
+  }));
+
+  const remaining=TOTAL-done;
+  const weeksLeft=Math.max(1,daysLeft/7);
+  const need=Math.round(remaining/weeksLeft*10)/10;
+  const start=new Date(START); start.setHours(0,0,0,0);
+  const elapsed=Math.max(0.5,((now-start)/864e5)/7);
+  const pace=Math.round(done/elapsed*10)/10;
+
+  const pn=$('paceNeed'), pc=$('paceNow');
+  if(pn) pn.textContent=need;
+  if(pc) pc.textContent=pace;
+
+  const v=$('verdict');
+  if(v){
+    if(daysLeft<=0){
+      v.className='verdict bad';
+      v.innerHTML='<b>You land this month.</b> What is on your GitHub now is what you walk in with.';
+    } else if(need>7){
+      v.className='verdict bad';
+      v.innerHTML='<b>You need '+need+' days per week to finish.</b> That is more than there are days. Cut the extras and protect the SQL block.';
+    } else if(pace<need*0.8){
+      v.className='verdict bad';
+      v.innerHTML='<b>You are behind.</b> At '+pace+' days/week you finish after you land. You need '+need+' to make it.';
+    } else {
+      v.className='verdict ok';
+      v.innerHTML='<b>On pace.</b> '+remaining+' days of work left, '+daysLeft+' days until you land. Do not break the chain.';
+    }
+  }
+
+  const dm=$('dailyMsg');
+  if(dm){
+    const d=new Date();
+    const idx=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%MSGS.length;
+    dm.textContent=MSGS[idx];
+  }
+
+  const as=$('alertState');
+  if(as) as.textContent=(typeof Notification!=='undefined'&&Notification.permission==='granted')
+    ? 'Alerts on · 07:00 while open' : 'Alerts off';
+}
+
+function tickAlerts(){
+  if(typeof Notification==='undefined'||Notification.permission!=='granted') return;
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const today=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+  if(hh==='07:00'&&state.lastAlert!==today){
+    state.lastAlert=today; save();
+    try{
+      new Notification('Data Analyst Academy',{body:'Today: '+($('nextTask')?$('nextTask').textContent:'open the app')});
+    }catch(e){}
+  }
+}
+
+const eb=$('enableAlerts');
+if(eb) eb.onclick=async()=>{
+  if(typeof Notification==='undefined'){
+    alert('This browser does not support notifications. Use the calendar reminders on the Alerts tab.');
+    return;
+  }
+  const p=await Notification.requestPermission();
+  if(p==='granted'){
+    try{ new Notification('Alerts on',{body:'One reminder a day at 07:00 while this page is open.'}); }catch(e){}
+    coach();
+  } else {
+    alert('Permission denied. The calendar reminders on the Alerts tab work even when the browser is closed.');
+  }
+};
+
+setInterval(tickAlerts,30000);
+
+update();
+</script>
+</body>
+</html>
