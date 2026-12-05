@@ -101,6 +101,26 @@
   .verdict.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
   .verdict.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
   .daily{margin-top:12px;font-size:13.5px;font-style:italic;color:#374151;border-left:3px solid var(--accent);padding-left:12px}
+  .sqlbox{width:100%;min-height:110px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;line-height:1.55;padding:10px 12px;border:1px solid #1e293b;border-radius:9px;background:var(--code);color:#e2e8f0;resize:vertical;tab-size:2}
+  .sqlbox:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .sqlbox::placeholder{color:#64748b}
+  .checks{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+  .checks li{display:flex;gap:8px;padding:3px 0;align-items:flex-start}
+  .checks .ic{font-weight:700;flex:none;width:14px}
+  .checks .ok{color:var(--good)}
+  .checks .no{color:#b91c1c}
+  .expect{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+  .expect b{color:var(--ink)}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#eef2f7;color:#475569;margin-left:6px}
+  .badge.pass{background:#dcfce7;color:#166534}
+  .badge.fail{background:#fee2e2;color:#991b1b}
+  .dq{border-left:3px solid var(--warn);background:#fffbeb;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px}
+  .cols td{font-size:12.5px;padding:5px 8px}
+  .cols td:first-child{font-family:ui-monospace,Consolas,monospace;color:#0f172a;white-space:nowrap}
+  .cols td:nth-child(2){color:var(--muted);white-space:nowrap}
+  .sample{overflow-x:auto}
+  .sample table{font-size:12px;min-width:430px}
+  .drill{border-left:3px solid var(--accent)}
   @media(max-width:640px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.day{grid-template-columns:24px 74px 1fr 52px;padding:7px 10px}.day .l{font-size:12.5px}}
 </style>
 </head>
@@ -115,6 +135,7 @@
     <button data-t="plan">13-Week Plan</button>
     <button data-t="learn">Learn</button>
     <button data-t="practice">Practice</button>
+    <button data-t="data">Data</button>
     <button data-t="interview">Interview</button>
     <button data-t="projects">Projects</button>
     <button data-t="resources">Resources</button>
@@ -136,6 +157,12 @@
     </div>
     <div class="card" style="margin-top:12px">
       <div class="bar"><div id="barFill"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between">
+        <span style="font-size:13.5px"><b id="dDone">0</b> of 10 real-data drills passed <span class="note" style="margin-left:6px">SQL against your own PostgreSQL tables</span></span>
+        <button class="btn" id="goDrills">Open practice</button>
+      </div>
     </div>
     <div class="next"><small>Next up</small><div id="nextTask">—</div></div>
     <div class="card" style="margin-top:12px">
@@ -164,9 +191,9 @@
         2. Never skip two days in a row.</p>
       </div>
       <div class="card">
-        <h3>Daily rhythm · 3 hours</h3>
-        <p style="margin:8px 0 0;font-size:13.5px">20 min review · 60 min concept · 120 min build (AI off) · 15 min commit.<br>
-        <span class="note">Short on time? 15 / 25 / 60 / 15.</span></p>
+        <h3>Daily rhythm · 2 h 40 min</h3>
+        <p style="margin:8px 0 0;font-size:13.5px">06:45–08:15 SQL (Block A, never skipped) · 08:20–09:00 Excel / Power BI / pandas (Block B) · 21:15–21:45 recall from memory (Block C) · 21:45 commit.<br>
+        <span class="note">Classes 17:00–20:00 are fixed. If the day collapses, cut Block C, then Block B. Never Block A.</span></p>
       </div>
     </div>
     <h2>Week progress</h2>
@@ -197,11 +224,35 @@
   <!-- PRACTICE -->
   <section id="practice">
     <h1>Practice</h1>
-    <p class="sub">Answer out loud before you open the solution. That's the whole point.</p>
-    <h2>SQL drills</h2>
+    <p class="sub">Write the query, check it, then run it in DBeaver to prove it.</p>
+
+    <h2>Real data drills</h2>
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:13.5px"><b>How this works.</b> Type your SQL and press Check. It validates the <i>structure</i> of your query — the clauses and functions you used — not the result. A browser cannot run PostgreSQL, so the real proof is running it in DBeaver and comparing against the row count and first row shown under each drill.</div>
+      <div class="note" style="margin-top:8px">A hint appears after your first failed check. The full solution appears only after three attempts. That is deliberate.</div>
+    </div>
+    <div id="drillProgress" class="note" style="margin:0 0 10px"></div>
+    <div id="realDrills"></div>
+
+    <h2>SQL drills — general</h2>
+    <p class="note">Interview-shaped questions with no fixed schema. Answer on paper or in your head.</p>
     <div id="sqlDrills"></div>
+
     <h2>Business cases</h2>
     <div id="cases"></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="data">
+    <h1>Your data</h1>
+    <p class="sub">Two real datasets, already loaded into PostgreSQL. This is what you query — not toy rows.</p>
+    <div id="dataTables"></div>
+    <div class="card">
+      <h3>Reload from scratch</h3>
+      <p class="note">If you break something, rebuild both tables from the CSVs committed in the repo:</p>
+      <pre>cd ~\Desktop\sql-practice
+psql -U postgres -d sql_practice -f real_data_setup.sql</pre>
+    </div>
   </section>
 
   <!-- INTERVIEW -->
@@ -895,6 +946,138 @@ const CASES = [
 {q:'How would you measure whether a new report is actually useful?', a:'Usage (views, unique users, repeat visits), whether decisions reference it, time saved versus the manual alternative, and whether it is still opened after a month. A report nobody opens is a cost, not an asset.'}
 ];
 
+const DATA_TABLES=[
+{name:'steel_energy',rows:35040,src:'UCI 851 — Steel Industry Energy Consumption',
+ what:'15-minute electricity consumption of a steel plant, every reading for 2018.',
+ cols:[['reading_at','timestamp','the 15-minute interval'],
+       ['usage_kwh','numeric','electricity used in that interval'],
+       ['lagging_reactive_kvarh','numeric','reactive power (power quality)'],
+       ['leading_reactive_kvarh','numeric','reactive power, leading'],
+       ['co2_tco2','numeric','CO2 emitted, tonnes'],
+       ['lagging_pf','numeric','power factor, percent'],
+       ['leading_pf','numeric','power factor, leading'],
+       ['nsm','integer','seconds from midnight'],
+       ['week_status','text','Weekday or Weekend'],
+       ['day_of_week','text','Monday to Sunday'],
+       ['load_type','text','Light_Load, Medium_Load, Maximum_Load']],
+ sample:{head:['reading_at','usage_kwh','load_type','day_of_week'],
+         rows:[['2018-01-01 00:00','3.42','Light_Load','Monday'],
+               ['2018-01-01 00:15','3.17','Light_Load','Monday'],
+               ['2018-01-01 00:30','4.00','Light_Load','Monday']]},
+ notes:['Minimum <code>usage_kwh</code> is <b>0.00</b> — a real zero reading, not a typo. The plant was down or the meter missed a beat.',
+        '<b>Light_Load</b> has the most rows (18,072) but the lowest average (8.63 kWh). Frequency and magnitude are different questions.',
+        'Sunday averages <b>7.55 kWh</b>, Thursday <b>35.11</b>. The plant runs a five-day pattern.',
+        'Every day except Monday has exactly 4,992 readings. Monday has 5,088 — one extra hour, probably a clock change.']},
+{name:'machine_failures',rows:10000,src:'UCI 601 — AI4I 2020 Predictive Maintenance',
+ what:'Sensor readings from an industrial milling machine, with failure flags.',
+ cols:[['udi','integer','row id'],
+       ['product_id','text','product code'],
+       ['machine_type','char(1)','L / M / H quality variant'],
+       ['air_temp_k','numeric','air temperature, Kelvin'],
+       ['process_temp_k','numeric','process temperature, Kelvin'],
+       ['rotational_speed_rpm','integer','spindle speed'],
+       ['torque_nm','numeric','torque, Newton-metres'],
+       ['tool_wear_min','integer','accumulated tool wear, minutes'],
+       ['machine_failure','smallint','1 = the machine failed'],
+       ['twf','smallint','tool wear failure flag'],
+       ['hdf','smallint','heat dissipation failure flag'],
+       ['pwf','smallint','power failure flag'],
+       ['osf','smallint','overstrain failure flag'],
+       ['rnf','smallint','random failure flag']],
+ sample:{head:['udi','product_id','machine_type','torque_nm','tool_wear_min','machine_failure'],
+         rows:[['1','M14860','M','42.8','0','0'],
+               ['2','L47181','L','46.3','3','0'],
+               ['3','L47182','L','49.4','5','0']]},
+ notes:['Only <b>339 of 10,000</b> rows are failures — 3.39%. A model that always says "no failure" is 96.6% accurate and completely useless.',
+        'The 5 highest torque readings in the table are <b>all</b> failures.',
+        'Failed machines averaged <b>143.78 min</b> of tool wear; healthy ones <b>106.69</b>. That is association, not proof of cause.',
+        'Type <b>L</b> is the most common (6,000) and has the highest failure rate (3.92%). Highest rate and highest count are different questions.']}
+];
+
+const REAL_DRILLS=[
+{q:'List every 15-minute reading above 150 kWh. Show reading_at and usage_kwh, highest first.',
+ req:[['reads from steel_energy','from\\s+steel_energy'],
+      ['filters on usage_kwh greater than 150','usage_kwh\\s*>\\s*150'],
+      ['sorts highest first','order\\s+by\\s+usage_kwh\\s+desc']],
+ rows:4,first:'2018-11-22 09:45 — 157.18 kWh',
+ hint:'You need three pieces: FROM, a WHERE with the number, and an ORDER BY with DESC.',
+ sol:"SELECT reading_at, usage_kwh\nFROM steel_energy\nWHERE usage_kwh > 150\nORDER BY usage_kwh DESC;"},
+
+{q:'The 5 lowest energy readings of the year. Show reading_at, usage_kwh and load_type.',
+ req:[['reads from steel_energy','from\\s+steel_energy'],
+      ['sorts lowest first','order\\s+by\\s+usage_kwh\\s+asc'],
+      ['keeps only 5 rows','limit\\s+5']],
+ rows:5,first:'2018-11-07 00:00 — 0.00 kWh (Light_Load)',
+ hint:'ASC is the default, so ORDER BY usage_kwh is enough. Do not forget LIMIT.',
+ sol:"SELECT reading_at, usage_kwh, load_type\nFROM steel_energy\nORDER BY usage_kwh ASC\nLIMIT 5;"},
+
+{q:'How many readings are in the table in total? One number.',
+ req:[['counts rows with COUNT(*)','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['reads from steel_energy','from\\s+steel_energy'],
+      ['does not group (you want one row)','^(?!.*group\\s+by).*$']],
+ rows:1,first:'35040',
+ hint:'COUNT(*) with no GROUP BY collapses the whole table into a single row.',
+ sol:"SELECT COUNT(*) FROM steel_energy;"},
+
+{q:'Which load types exist in the data? One row per type, no duplicates.',
+ req:[['uses DISTINCT','distinct'],
+      ['selects load_type','load_type'],
+      ['reads from steel_energy','from\\s+steel_energy'],
+      ['does not use COUNT','^(?!.*count\\s*\\().*$']],
+ rows:3,first:'Light_Load / Maximum_Load / Medium_Load (any order)',
+ hint:'DISTINCT removes duplicate values from the column you select.',
+ sol:"SELECT DISTINCT load_type FROM steel_energy;"},
+
+{q:'Average electricity use per load type, highest average first. Round to 2 decimals.',
+ req:[['averages usage_kwh','avg\\s*\\(\\s*usage_kwh\\s*\\)'],
+      ['groups by load_type','group\\s+by\\s+load_type'],
+      ['sorts highest first','order\\s+by[^;]*desc']],
+ rows:3,first:'Maximum_Load — 59.27',
+ hint:'AVG(...) per group needs GROUP BY. Then ORDER BY the average DESC — you can sort by the alias.',
+ sol:"SELECT load_type, ROUND(AVG(usage_kwh), 2) AS avg_kwh\nFROM steel_energy\nGROUP BY load_type\nORDER BY avg_kwh DESC;"},
+
+{q:'How many readings fall on each day of the week? Most readings first.',
+ req:[['counts rows','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['groups by day_of_week','group\\s+by\\s+day_of_week'],
+      ['sorts most first','order\\s+by[^;]*desc']],
+ rows:7,first:'Monday — 5088',
+ hint:'GROUP BY day_of_week, COUNT(*) as the measure, then ORDER BY the count DESC.',
+ sol:"SELECT day_of_week, COUNT(*) AS readings\nFROM steel_energy\nGROUP BY day_of_week\nORDER BY readings DESC;"},
+
+{q:'What is the average torque of machines that actually failed? One number.',
+ req:[['averages torque_nm','avg\\s*\\(\\s*torque_nm\\s*\\)'],
+      ['filters machine_failure = 1','machine_failure\\s*=\\s*1'],
+      ['reads from machine_failures','from\\s+machine_failures']],
+ rows:1,first:'50.17',
+ hint:'Filter first with WHERE, then aggregate. One number means no GROUP BY.',
+ sol:"SELECT ROUND(AVG(torque_nm), 2) AS avg_torque\nFROM machine_failures\nWHERE machine_failure = 1;"},
+
+{q:'Per machine type: how many machines, and how many failures?',
+ req:[['counts machines','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['sums the failure flag','sum\\s*\\(\\s*machine_failure\\s*\\)'],
+      ['groups by machine_type','group\\s+by\\s+machine_type']],
+ rows:3,first:'H — 1003 machines, 21 failures',
+ hint:'Two aggregates in one SELECT, both computed per group.',
+ sol:"SELECT machine_type, COUNT(*) AS machines, SUM(machine_failure) AS failures\nFROM machine_failures\nGROUP BY machine_type\nORDER BY machine_type;"},
+
+{q:'Failure rate as a percentage, per machine type. Round to 2 decimals, highest rate first.',
+ req:[['multiplies by 100','100'],
+      ['sums the failure flag','sum\\s*\\(\\s*machine_failure\\s*\\)'],
+      ['counts rows','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['groups by machine_type','group\\s+by\\s+machine_type'],
+      ['sorts highest first','order\\s+by[^;]*desc']],
+ rows:3,first:'L — 3.92%',
+ hint:'Percentage = 100.0 * SUM(flag) / COUNT(*). Write 100.0, not 100 — with integers, 100 * 339 / 10000 is 3, but 21 * 100 / 1003 is 2. Integer division truncates.',
+ sol:"SELECT machine_type,\n       ROUND(100.0 * SUM(machine_failure) / COUNT(*), 2) AS fail_pct\nFROM machine_failures\nGROUP BY machine_type\nORDER BY fail_pct DESC;"},
+
+{q:'Average tool wear for failed machines vs healthy machines. One row per group.',
+ req:[['averages tool_wear_min','avg\\s*\\(\\s*tool_wear_min\\s*\\)'],
+      ['groups by machine_failure','group\\s+by\\s+machine_failure']],
+ rows:2,first:'machine_failure 0 — 106.69',
+ hint:'The column you group by is the flag itself, not the tool wear.',
+ sol:"SELECT machine_failure,\n       COUNT(*) AS machines,\n       ROUND(AVG(tool_wear_min), 2) AS avg_wear\nFROM machine_failures\nGROUP BY machine_failure\nORDER BY machine_failure;"}
+];
+
 const INTERVIEW_QS = [
 {q:'Write a query: top 5 suppliers by late-delivery rate, minimum 20 orders each.', a:'GROUP BY supplier, COUNT(*) FILTER (WHERE status = \'Late\') / COUNT(*), HAVING COUNT(*) >= 20, ORDER BY rate DESC, LIMIT 5. See the Practice tab for the full query.'},
 {q:'WHERE vs HAVING — and why does the order matter?', a:'WHERE filters rows before grouping; HAVING filters groups after aggregation. SQL executes FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT, so you cannot filter on an aggregate in WHERE.'},
@@ -908,8 +1091,15 @@ const INTERVIEW_QS = [
 
 /* ---------------- state ---------------- */
 const KEY='daa.v1';
-let state={days:{},read:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object'){state={days:s.days||{},read:s.read||{}};}}catch(e){}
+const blank=()=>({days:{},read:{},code:{},tries:{},solved:{}});
+let state=blank();
+try{
+  const s=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(s&&typeof s==='object') state=Object.assign(blank(),s);
+}catch(e){}
+['days','read','code','tries','solved'].forEach(k=>{
+  if(!state[k]||typeof state[k]!=='object'||Array.isArray(state[k])) state[k]={};
+});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
 const $=id=>document.getElementById(id);
 const addDays=(b,n)=>{const d=new Date(b);d.setDate(d.getDate()+n);return d;};
@@ -965,6 +1155,127 @@ $('cases').innerHTML=CASES.map((c,i)=>
   '<details class="ans"><summary>Model answer</summary><p style="font-size:13.5px;margin:8px 0 0">'+esc(c.a)+'</p></details></div>'
 ).join('');
 
+/* ---------------- data tab ---------------- */
+$('dataTables').innerHTML=DATA_TABLES.map(t=>
+  '<div class="card" style="margin-bottom:14px">'+
+    '<h3>'+esc(t.name)+'<span class="badge">'+t.rows.toLocaleString('en-GB')+' rows</span></h3>'+
+    '<p class="note" style="margin:6px 0 12px">'+esc(t.what)+'<br>Source: '+esc(t.src)+'</p>'+
+    '<table class="cols"><thead><tr><th>Column</th><th>Type</th><th>Meaning</th></tr></thead><tbody>'+
+      t.cols.map(c=>'<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td></tr>').join('')+
+    '</tbody></table>'+
+    '<h3 style="margin:14px 0 0;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.4px">First rows</h3>'+
+    '<div class="sample"><table><thead><tr>'+t.sample.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+      t.sample.rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table></div>'+
+    '<h3 style="margin:16px 0 0;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.4px">What this data will teach you</h3>'+
+    t.notes.map(n=>'<div class="dq">'+n+'</div>').join('')+
+  '</div>'
+).join('');
+
+/* ---------------- real data drills ---------------- */
+$('realDrills').innerHTML=REAL_DRILLS.map((d,i)=>{
+  const saved=state.code['r'+i]||'';
+  const tr=state.tries['r'+i]||0, ok=state.solved['r'+i]===true;
+  const badge=ok?'<span class="badge pass" id="badge-'+i+'">passed</span>'
+    :(tr?'<span class="badge fail" id="badge-'+i+'">attempt '+tr+'</span>'
+        :'<span class="badge" id="badge-'+i+'">not attempted</span>');
+  return '<div class="card drill" style="margin-bottom:10px">'+
+    '<div style="font-size:13.5px;margin-bottom:10px"><span class="tag">R'+(i+1)+'</span>'+esc(d.q)+'</div>'+
+    '<textarea class="sqlbox" id="sql-'+i+'" spellcheck="false" placeholder="SELECT ...">'+esc(saved)+'</textarea>'+
+    '<div class="row" style="margin-top:8px">'+
+      '<button class="btn p" data-check="'+i+'">Check</button>'+
+      '<button class="btn" data-clear="'+i+'">Clear</button>'+badge+
+    '</div>'+
+    '<div id="out-'+i+'">'+(ok?'<ul class="checks"><li class="ok"><span class="ic">&#10003;</span><span>Saved as passed. Run it in DBeaver again to confirm: <b>'+d.rows+' row'+(d.rows===1?'':'s')+'</b>.</span></li></ul>':'')+'</div>'+
+    '<div class="expect">Expected in DBeaver: <b>'+d.rows+' row'+(d.rows===1?'':'s')+'</b>. First row: <b>'+esc(d.first)+'</b></div>'+
+  '</div>';
+}).join('');
+
+function updateDrillProgress(){
+  const el=$('drillProgress'); if(!el) return;
+  const done=REAL_DRILLS.reduce((n,_,i)=>n+(state.solved['r'+i]?1:0),0);
+  const total=REAL_DRILLS.length;
+  el.innerHTML=done===total
+    ? '<b style="color:#16a34a">All '+total+' drills passed.</b> Nothing left here — go write a JOIN.'
+    : '<b>'+done+' of '+total+'</b> passed. '+(done===0?'Start with R1. It is the easiest one.':'Keep going — R'+(done+1)+' is next.');
+  const d=$('dDone'); if(d) d.textContent=done;
+}
+
+function normSQL(s){
+  return String(s||'')
+    .replace(/--[^\n]*/g,' ')
+    .replace(/\/\*[\s\S]*?\*\//g,' ')
+    .toLowerCase()
+    .replace(/\s+/g,' ')
+    .trim()
+    .replace(/;\s*$/,'');
+}
+function setBadge(i,txt,cls){
+  const b=$('badge-'+i); if(!b) return;
+  b.textContent=txt; b.className='badge'+(cls?' '+cls:'');
+}
+function checkDrill(i){
+  const d=REAL_DRILLS[i], box=$('sql-'+i), out=$('out-'+i);
+  if(!box||!out) return;
+  const sql=normSQL(box.value);
+  state.code['r'+i]=box.value; save();
+  if(!sql){
+    out.innerHTML='<ul class="checks"><li class="no"><span class="ic">!</span><span>Write a query first.</span></li></ul>';
+    return;
+  }
+  const tests=[];
+  d.req.forEach(r=>{let ok=false;try{ok=new RegExp(r[1]).test(sql);}catch(e){}tests.push({label:r[0],ok:ok});});
+  (d.ban||[]).forEach(r=>{let hit=false;try{hit=new RegExp(r[1]).test(sql);}catch(e){}tests.push({label:r[0],ok:!hit});});
+  const pass=tests.every(t=>t.ok);
+  if(pass){
+    state.solved['r'+i]=true; save();
+    setBadge(i,'passed','pass');
+    out.innerHTML='<ul class="checks">'+tests.map(t=>'<li class="ok"><span class="ic">&#10003;</span><span>'+esc(t.label)+'</span></li>').join('')+
+      '<li class="ok"><span class="ic">&#10003;</span><span><b>Structure is correct.</b> Now run it in DBeaver and confirm you get '+d.rows+' row'+(d.rows===1?'':'s')+'.</span></li></ul>';
+    updateDrillProgress();
+    return;
+  }
+  state.tries['r'+i]=(state.tries['r'+i]||0)+1;
+  const n=state.tries['r'+i]; save();
+  setBadge(i,'attempt '+n,'fail');
+  let html='<ul class="checks">'+tests.map(t=>'<li class="'+(t.ok?'ok':'no')+'"><span class="ic">'+(t.ok?'&#10003;':'&#10007;')+'</span><span>'+esc(t.label)+'</span></li>').join('')+'</ul>';
+  if(n===1) html+='<div class="callout" style="margin-top:10px"><b>Hint:</b> '+esc(d.hint)+'</div>';
+  if(n>=3) html+='<details class="ans" style="margin-top:10px"><summary>Show solution</summary><pre>'+esc(d.sol)+'</pre></details>';
+  out.innerHTML=html;
+  updateDrillProgress();
+}
+
+$('realDrills').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.check!==undefined){ checkDrill(Number(b.dataset.check)); return; }
+  if(b.dataset.clear!==undefined){
+    const i=Number(b.dataset.clear);
+    const box=$('sql-'+i); if(box) box.value='';
+    state.code['r'+i]=''; state.tries['r'+i]=0; state.solved['r'+i]=false; save();
+    const out=$('out-'+i); if(out) out.innerHTML='';
+    setBadge(i,'not attempted','');
+    updateDrillProgress();
+  }
+});
+
+/* Ctrl+Enter inside a drill box runs Check */
+$('realDrills').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey)) return;
+  const box=e.target.closest('.sqlbox'); if(!box) return;
+  e.preventDefault();
+  const i=Number(box.id.replace('sql-',''));
+  if(isFinite(i)) checkDrill(i);
+});
+
+updateDrillProgress();
+
+const goDrills=$('goDrills');
+if(goDrills) goDrills.onclick=()=>{
+  const b=document.querySelector('#nav button[data-t="practice"]');
+  if(b) b.click();
+  window.scrollTo({top:0,behavior:'instant'});
+};
+
 $('interviewQs').innerHTML=INTERVIEW_QS.map((c,i)=>
   '<div class="card" style="margin-bottom:10px"><div style="font-size:13.5px"><span class="tag hi">Q'+(i+1)+'</span>'+esc(c.q)+'</div>'+
   '<details class="ans"><summary>Model answer</summary><p style="font-size:13.5px;margin:8px 0 0">'+esc(c.a)+'</p></details></div>'
@@ -1015,8 +1326,9 @@ $('exportBtn').onclick=()=>{
   a.click(); URL.revokeObjectURL(a.href);
 };
 const DAY_RE=/^w\d{1,2}d\d{1,2}$/;
+const DRILL_RE=/^r\d{1,2}$/;
 function sanitizeState(obj){
-  const out={days:{},read:{}};
+  const out=blank();
   if(!obj||typeof obj!=='object'||Array.isArray(obj)) return out;
   const d=obj.days;
   if(d&&typeof d==='object'){
@@ -1027,6 +1339,29 @@ function sanitizeState(obj){
       const raw=Number(v.hours);
       const hours=(isFinite(raw)&&raw>=0)?Math.min(raw,24):null;
       out.days[k]={done:v.done===true,hours:hours};
+    });
+  }
+  const c=obj.code;
+  if(c&&typeof c==='object'){
+    Object.keys(c).slice(0,60).forEach(k=>{
+      if(!DRILL_RE.test(k)) return;
+      const v=c[k];
+      if(typeof v==='string') out.code[k]=v.slice(0,4000);
+    });
+  }
+  const t=obj.tries;
+  if(t&&typeof t==='object'){
+    Object.keys(t).slice(0,60).forEach(k=>{
+      if(!DRILL_RE.test(k)) return;
+      const n=Number(t[k]);
+      out.tries[k]=(isFinite(n)&&n>=0)?Math.min(Math.floor(n),999):0;
+    });
+  }
+  const so=obj.solved;
+  if(so&&typeof so==='object'){
+    Object.keys(so).slice(0,60).forEach(k=>{
+      if(!DRILL_RE.test(k)) return;
+      if(so[k]===true) out.solved[k]=true;
     });
   }
   if(typeof obj.lastAlert==='string'&&obj.lastAlert.length<=32) out.lastAlert=obj.lastAlert;
@@ -1046,7 +1381,7 @@ $('importFile').onchange=ev=>{
   };
   r.readAsText(f); ev.target.value='';
 };
-$('resetBtn').onclick=()=>{if(confirm('Clear all progress? Export first if you want a backup.')){state={days:{},read:{}};save();location.reload();}};
+$('resetBtn').onclick=()=>{if(confirm('Clear all progress, including your saved queries? Export first if you want a backup.')){state=blank();save();location.reload();}};
 
 /* ---------------- coach ---------------- */
 const LAND = new Date(2027,2,1);
