@@ -160,7 +160,7 @@
     </div>
     <div class="card" style="margin-top:12px">
       <div class="row" style="justify-content:space-between">
-        <span style="font-size:13.5px"><b id="dDone">0</b> of 10 real-data drills passed <span class="note" style="margin-left:6px">SQL against your own PostgreSQL tables</span></span>
+        <span style="font-size:13.5px"><b id="dDone">0</b> of <b id="dTotal">22</b> drills passed <span class="note" style="margin-left:6px">employees set + real data</span></span>
         <button class="btn" id="goDrills">Open practice</button>
       </div>
     </div>
@@ -226,12 +226,18 @@
     <h1>Practice</h1>
     <p class="sub">Write the query, check it, then run it in DBeaver to prove it.</p>
 
-    <h2>Real data drills</h2>
     <div class="card" style="margin-bottom:12px">
       <div style="font-size:13.5px"><b>How this works.</b> Type your SQL and press Check. It validates the <i>structure</i> of your query — the clauses and functions you used — not the result. A browser cannot run PostgreSQL, so the real proof is running it in DBeaver and comparing against the row count and first row shown under each drill.</div>
       <div class="note" style="margin-top:8px">A hint appears after your first failed check. The full solution appears only after three attempts. That is deliberate.</div>
     </div>
     <div id="drillProgress" class="note" style="margin:0 0 10px"></div>
+
+    <h2>Day 2 set — employees</h2>
+    <p class="note" style="margin-top:-4px">The twelve questions from <code>day02_lesson.sql</code>. The expected result under each box is the real output of your database, so you can mark yourself without waiting for anyone.</p>
+    <div id="empDrills"></div>
+
+    <h2>Real data drills</h2>
+    <p class="note" style="margin-top:-4px">The same Week 1–2 concepts, on 45,040 real steel and machine rows.</p>
     <div id="realDrills"></div>
 
     <h2>SQL drills — general</h2>
@@ -994,6 +1000,109 @@ const DATA_TABLES=[
         'Type <b>L</b> is the most common (6,000) and has the highest failure rate (3.92%). Highest rate and highest count are different questions.']}
 ];
 
+const EMP_DRILLS=[
+{q:'4.1 — All employees ordered by name, A to Z. Show name and years_employed.',
+ req:[['reads from employees','from\\s+employees'],
+      ['sorts by name','order\\s+by\\s+name'],
+      ['names the columns instead of SELECT *','select\\s+(?!\\*)']],
+ rows:13,first:'Becky A. — 4 years',
+ hint:'Three pieces: the two column names instead of *, the table, then ORDER BY name. ASC is the default, so you can drop it.',
+ sol:'SELECT name, years_employed\nFROM employees\nORDER BY name;'},
+
+{q:'4.2 — The 2 employees with the fewest years. Show name and years_employed. The result must be the same every time you run it.',
+ req:[['sorts years ascending','order\\s+by\\s+years_employed\\s*(asc)?'],
+      ['keeps only 2 rows','limit\\s+2'],
+      ['adds a second sort column as a tie-breaker','order\\s+by\\s+years_employed\\s*(asc)?\\s*,\\s*\\w+'],
+      ['names the columns instead of SELECT *','select\\s+(?!\\*)']],
+ rows:2,first:'Malcom S. — 1, then Dan B. — 2',
+ hint:'Two people have 2 years: Dan B. and Tylar S. Sorting on years alone lets PostgreSQL pick either. Add a column that can never repeat — a name — after a comma in the ORDER BY.',
+ sol:'SELECT name, years_employed\nFROM employees\nORDER BY years_employed ASC, name ASC\nLIMIT 2;'},
+
+{q:'4.3 — Engineers only, ordered by years descending. Show name and years_employed.',
+ req:[['filters with role = Engineer in single quotes',"role\\s*=\\s*'engineer'"],
+      ['sorts years descending','order\\s+by\\s+years_employed\\s+desc'],
+      ['names the columns instead of SELECT *','select\\s+(?!\\*)']],
+ ban:[['uses double quotes, which PostgreSQL reads as a column name','"'],
+      ['pattern-matches with LIKE where exact equality is wanted','\\blike\\b']],
+ rows:5,first:'Sharon F. — 6',
+ hint:'Double quotes mean "a column name" in PostgreSQL, so role = "Engineer" fails with column "Engineer" does not exist. Strings take single quotes. And LIKE is for patterns; you want exact equality.',
+ sol:"SELECT name, years_employed\nFROM employees\nWHERE role = 'Engineer'\nORDER BY years_employed DESC;"},
+
+{q:'4.4 — Page 2 of employees ordered by name, 4 per page.',
+ req:[['reads from employees','from\\s+employees'],
+      ['sorts by name','order\\s+by\\s+name'],
+      ['takes 4 rows','limit\\s+4'],
+      ['skips the first 4','offset\\s+4']],
+ rows:4,first:'Daria O., then Jakob J., Lillia A., Malcom S.',
+ hint:'Paging is LIMIT plus OFFSET. LIMIT 4 alone gives you page 1 again — you need to skip the first page first.',
+ sol:'SELECT name FROM employees\nORDER BY name\nLIMIT 4 OFFSET 4;'},
+
+{q:'5.1 — How many distinct roles exist in the company? One number.',
+ req:[['counts distinct roles','count\\s*\\(\\s*distinct\\s+role\\s*\\)'],
+      ['reads from employees','from\\s+employees']],
+ ban:[['does not need GROUP BY for this','group\\s+by']],
+ rows:1,first:'3',
+ hint:'DISTINCT goes inside the count: COUNT(DISTINCT role). If you write SELECT DISTINCT role you get a list, not a number.',
+ sol:'SELECT COUNT(DISTINCT role) FROM employees;'},
+
+{q:'5.2 — Average years employed for Engineers only. One number.',
+ req:[['averages years_employed','avg\\s*\\(\\s*years_employed\\s*\\)'],
+      ['filters role = Engineer in single quotes',"role\\s*=\\s*'engineer'"],
+      ['reads from employees','from\\s+employees']],
+ ban:[['uses single quotes, not double quotes, for the string','"']],
+ rows:1,first:'3.40',
+ hint:'Filter first with WHERE, then aggregate. One number means no GROUP BY. PostgreSQL returns 3.4000000000000000 because you averaged integers — ROUND(..., 2) tidies it.',
+ sol:"SELECT ROUND(AVG(years_employed), 2) AS avg_years\nFROM employees\nWHERE role = 'Engineer';"},
+
+{q:'5.3 — The name of the single longest-serving employee. Use ORDER BY + LIMIT, not MAX.',
+ req:[['selects name','select\\s+name'],
+      ['sorts by years descending','order\\s+by\\s+years_employed\\s+desc'],
+      ['keeps one row','limit\\s+1']],
+ ban:[['uses ORDER BY + LIMIT rather than MAX()','max\\s*\\(']],
+ rows:1,first:'Scott K.',
+ hint:'Sort by years DESC so the longest-serving person is on top, then take one row. MAX(years_employed) would give you the number 9, not the person.',
+ sol:'SELECT name FROM employees\nORDER BY years_employed DESC\nLIMIT 1;'},
+
+{q:'5.4 — Total years employed by everyone who is NOT an Artist. One number.',
+ req:[['sums years_employed','sum\\s*\\(\\s*years_employed\\s*\\)'],
+      ['excludes Artist',"(role\\s*(<>|!=)\\s*'artist'|role\\s+not\\s+in\\s*\\(\\s*'artist'\\s*\\)|not\\s*\\(?\\s*role\\s*=\\s*'artist')"]],
+ rows:1,first:'36',
+ hint:'WHERE runs before SUM, so the sum only covers the rows you kept. != and <> both work in PostgreSQL.',
+ sol:"SELECT SUM(years_employed) AS total_years\nFROM employees\nWHERE role <> 'Artist';"},
+
+{q:'6.1 — Count of employees per building, sorted by count descending.',
+ req:[['counts rows','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['groups by building','group\\s+by\\s+building'],
+      ['sorts highest first','order\\s+by[^;]*desc']],
+ rows:2,first:'1e — 7, then 2w — 6',
+ hint:'Per something means GROUP BY that column. COUNT(*) is the measure, then ORDER BY the count DESC. You can sort by the alias.',
+ sol:'SELECT building, COUNT(*) AS headcount\nFROM employees\nGROUP BY building\nORDER BY headcount DESC;'},
+
+{q:'6.2 — Total years employed per role.',
+ req:[['sums years_employed','sum\\s*\\(\\s*years_employed\\s*\\)'],
+      ['groups by role','group\\s+by\\s+role']],
+ rows:3,first:'Artist — 30, then Manager — 19, Engineer — 17',
+ hint:'One row per role means GROUP BY role, and SUM inside each group.',
+ sol:'SELECT role, SUM(years_employed) AS total_years\nFROM employees\nGROUP BY role\nORDER BY total_years DESC;'},
+
+{q:'6.3 — Buildings whose average tenure is below 5 years.',
+ req:[['averages years_employed','avg\\s*\\(\\s*years_employed\\s*\\)'],
+      ['groups by building','group\\s+by\\s+building'],
+      ['filters the groups with HAVING','having']],
+ ban:[['filters groups with HAVING, not WHERE','where[^;]*avg\\s*\\('],['uses single quotes, not double quotes, for the string','"']],
+ rows:1,first:'1e — 4.29',
+ hint:'The condition is on the average, and an average only exists after grouping — so it is HAVING, not WHERE. WHERE runs before groups exist.',
+ sol:'SELECT building, ROUND(AVG(years_employed), 2) AS avg_years\nFROM employees\nGROUP BY building\nHAVING AVG(years_employed) < 5;'},
+
+{q:'6.4 — Roles that have at least 4 employees, showing role and count.',
+ req:[['counts rows','count\\s*\\(\\s*\\*\\s*\\)'],
+      ['groups by role','group\\s+by\\s+role'],
+      ['filters the groups with HAVING','having']],
+ rows:2,first:'Engineer — 5, Artist — 5',
+ hint:'Same shape as 6.3: group first, then filter the groups. Manager has 3, so HAVING COUNT(*) >= 4 drops it.',
+ sol:'SELECT role, COUNT(*) AS headcount\nFROM employees\nGROUP BY role\nHAVING COUNT(*) >= 4\nORDER BY headcount DESC;'}
+];
+
 const REAL_DRILLS=[
 {q:'List every 15-minute reading above 150 kWh. Show reading_at and usage_kwh, highest first.',
  req:[['reads from steel_energy','from\\s+steel_energy'],
@@ -1172,33 +1281,47 @@ $('dataTables').innerHTML=DATA_TABLES.map(t=>
   '</div>'
 ).join('');
 
-/* ---------------- real data drills ---------------- */
-$('realDrills').innerHTML=REAL_DRILLS.map((d,i)=>{
-  const saved=state.code['r'+i]||'';
-  const tr=state.tries['r'+i]||0, ok=state.solved['r'+i]===true;
-  const badge=ok?'<span class="badge pass" id="badge-'+i+'">passed</span>'
-    :(tr?'<span class="badge fail" id="badge-'+i+'">attempt '+tr+'</span>'
-        :'<span class="badge" id="badge-'+i+'">not attempted</span>');
+/* ---------------- drill engine (both sets) ---------------- */
+const GROUPS=[
+  {el:'empDrills',  list:EMP_DRILLS,  p:'e', tag:'E'},
+  {el:'realDrills', list:REAL_DRILLS, p:'r', tag:'R'}
+];
+
+function drillCard(d,i,p,tag){
+  const k=p+i;
+  const saved=state.code[k]||'';
+  const tr=state.tries[k]||0, ok=state.solved[k]===true;
+  const badge=ok?'<span class="badge pass" id="badge-'+k+'">passed</span>'
+    :(tr?'<span class="badge fail" id="badge-'+k+'">attempt '+tr+'</span>'
+        :'<span class="badge" id="badge-'+k+'">not attempted</span>');
   return '<div class="card drill" style="margin-bottom:10px">'+
-    '<div style="font-size:13.5px;margin-bottom:10px"><span class="tag">R'+(i+1)+'</span>'+esc(d.q)+'</div>'+
-    '<textarea class="sqlbox" id="sql-'+i+'" spellcheck="false" placeholder="SELECT ...">'+esc(saved)+'</textarea>'+
+    '<div style="font-size:13.5px;margin-bottom:10px"><span class="tag">'+tag+(i+1)+'</span>'+esc(d.q)+'</div>'+
+    '<textarea class="sqlbox" id="sql-'+k+'" spellcheck="false" placeholder="SELECT ...">'+esc(saved)+'</textarea>'+
     '<div class="row" style="margin-top:8px">'+
-      '<button class="btn p" data-check="'+i+'">Check</button>'+
-      '<button class="btn" data-clear="'+i+'">Clear</button>'+badge+
+      '<button class="btn p" data-check="'+k+'">Check</button>'+
+      '<button class="btn" data-clear="'+k+'">Clear</button>'+badge+
     '</div>'+
-    '<div id="out-'+i+'">'+(ok?'<ul class="checks"><li class="ok"><span class="ic">&#10003;</span><span>Saved as passed. Run it in DBeaver again to confirm: <b>'+d.rows+' row'+(d.rows===1?'':'s')+'</b>.</span></li></ul>':'')+'</div>'+
+    '<div id="out-'+k+'">'+(ok?'<ul class="checks"><li class="ok"><span class="ic">&#10003;</span><span>Saved as passed. Run it in DBeaver again to confirm: <b>'+d.rows+' row'+(d.rows===1?'':'s')+'</b>.</span></li></ul>':'')+'</div>'+
     '<div class="expect">Expected in DBeaver: <b>'+d.rows+' row'+(d.rows===1?'':'s')+'</b>. First row: <b>'+esc(d.first)+'</b></div>'+
   '</div>';
-}).join('');
+}
+
+GROUPS.forEach(g=>{
+  const c=$(g.el); if(!c) return;
+  c.innerHTML=g.list.map((d,i)=>drillCard(d,i,g.p,g.tag)).join('');
+});
 
 function updateDrillProgress(){
   const el=$('drillProgress'); if(!el) return;
-  const done=REAL_DRILLS.reduce((n,_,i)=>n+(state.solved['r'+i]?1:0),0);
-  const total=REAL_DRILLS.length;
+  let done=0,total=0;
+  GROUPS.forEach(g=>g.list.forEach((_,i)=>{total++;if(state.solved[g.p+i])done++;}));
+  const empDone=EMP_DRILLS.filter((_,i)=>state.solved['e'+i]).length;
+  const realDone=REAL_DRILLS.filter((_,i)=>state.solved['r'+i]).length;
   el.innerHTML=done===total
     ? '<b style="color:#16a34a">All '+total+' drills passed.</b> Nothing left here — go write a JOIN.'
-    : '<b>'+done+' of '+total+'</b> passed. '+(done===0?'Start with R1. It is the easiest one.':'Keep going — R'+(done+1)+' is next.');
+    : '<b>'+done+' of '+total+'</b> passed — Day 2 set '+empDone+'/'+EMP_DRILLS.length+', real data '+realDone+'/'+REAL_DRILLS.length+'.';
   const d=$('dDone'); if(d) d.textContent=done;
+  const t=$('dTotal'); if(t) t.textContent=total;
 }
 
 function normSQL(s){
@@ -1210,15 +1333,19 @@ function normSQL(s){
     .trim()
     .replace(/;\s*$/,'');
 }
-function setBadge(i,txt,cls){
-  const b=$('badge-'+i); if(!b) return;
+function groupOf(p){ return GROUPS.filter(g=>g.p===p)[0]; }
+function setBadge(k,txt,cls){
+  const b=$('badge-'+k); if(!b) return;
   b.textContent=txt; b.className='badge'+(cls?' '+cls:'');
 }
-function checkDrill(i){
-  const d=REAL_DRILLS[i], box=$('sql-'+i), out=$('out-'+i);
-  if(!box||!out) return;
+function checkDrill(k){
+  const p=k.charAt(0), i=Number(k.slice(1));
+  const g=groupOf(p); if(!g) return;
+  const d=g.list[i];
+  const box=$('sql-'+k), out=$('out-'+k);
+  if(!d||!box||!out) return;
   const sql=normSQL(box.value);
-  state.code['r'+i]=box.value; save();
+  state.code[k]=box.value; save();
   if(!sql){
     out.innerHTML='<ul class="checks"><li class="no"><span class="ic">!</span><span>Write a query first.</span></li></ul>';
     return;
@@ -1228,16 +1355,16 @@ function checkDrill(i){
   (d.ban||[]).forEach(r=>{let hit=false;try{hit=new RegExp(r[1]).test(sql);}catch(e){}tests.push({label:r[0],ok:!hit});});
   const pass=tests.every(t=>t.ok);
   if(pass){
-    state.solved['r'+i]=true; save();
-    setBadge(i,'passed','pass');
+    state.solved[k]=true; save();
+    setBadge(k,'passed','pass');
     out.innerHTML='<ul class="checks">'+tests.map(t=>'<li class="ok"><span class="ic">&#10003;</span><span>'+esc(t.label)+'</span></li>').join('')+
       '<li class="ok"><span class="ic">&#10003;</span><span><b>Structure is correct.</b> Now run it in DBeaver and confirm you get '+d.rows+' row'+(d.rows===1?'':'s')+'.</span></li></ul>';
     updateDrillProgress();
     return;
   }
-  state.tries['r'+i]=(state.tries['r'+i]||0)+1;
-  const n=state.tries['r'+i]; save();
-  setBadge(i,'attempt '+n,'fail');
+  state.tries[k]=(state.tries[k]||0)+1;
+  const n=state.tries[k]; save();
+  setBadge(k,'attempt '+n,'fail');
   let html='<ul class="checks">'+tests.map(t=>'<li class="'+(t.ok?'ok':'no')+'"><span class="ic">'+(t.ok?'&#10003;':'&#10007;')+'</span><span>'+esc(t.label)+'</span></li>').join('')+'</ul>';
   if(n===1) html+='<div class="callout" style="margin-top:10px"><b>Hint:</b> '+esc(d.hint)+'</div>';
   if(n>=3) html+='<details class="ans" style="margin-top:10px"><summary>Show solution</summary><pre>'+esc(d.sol)+'</pre></details>';
@@ -1245,26 +1372,28 @@ function checkDrill(i){
   updateDrillProgress();
 }
 
-$('realDrills').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.check!==undefined){ checkDrill(Number(b.dataset.check)); return; }
-  if(b.dataset.clear!==undefined){
-    const i=Number(b.dataset.clear);
-    const box=$('sql-'+i); if(box) box.value='';
-    state.code['r'+i]=''; state.tries['r'+i]=0; state.solved['r'+i]=false; save();
-    const out=$('out-'+i); if(out) out.innerHTML='';
-    setBadge(i,'not attempted','');
-    updateDrillProgress();
-  }
-});
-
-/* Ctrl+Enter inside a drill box runs Check */
-$('realDrills').addEventListener('keydown',e=>{
-  if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey)) return;
-  const box=e.target.closest('.sqlbox'); if(!box) return;
-  e.preventDefault();
-  const i=Number(box.id.replace('sql-',''));
-  if(isFinite(i)) checkDrill(i);
+GROUPS.forEach(g=>{
+  const c=$(g.el); if(!c) return;
+  c.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.check!==undefined){ checkDrill(b.dataset.check); return; }
+    if(b.dataset.clear!==undefined){
+      const k=b.dataset.clear;
+      const box=$('sql-'+k); if(box) box.value='';
+      state.code[k]=''; state.tries[k]=0; state.solved[k]=false; save();
+      const out=$('out-'+k); if(out) out.innerHTML='';
+      setBadge(k,'not attempted','');
+      updateDrillProgress();
+    }
+  });
+  /* Ctrl+Enter inside a drill box runs Check */
+  c.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey)) return;
+    const box=e.target.closest('.sqlbox'); if(!box) return;
+    e.preventDefault();
+    const k=box.id.replace('sql-','');
+    if(/^[er]\d{1,2}$/.test(k)) checkDrill(k);
+  });
 });
 
 updateDrillProgress();
@@ -1326,7 +1455,7 @@ $('exportBtn').onclick=()=>{
   a.click(); URL.revokeObjectURL(a.href);
 };
 const DAY_RE=/^w\d{1,2}d\d{1,2}$/;
-const DRILL_RE=/^r\d{1,2}$/;
+const DRILL_RE=/^[er]\d{1,2}$/;
 function sanitizeState(obj){
   const out=blank();
   if(!obj||typeof obj!=='object'||Array.isArray(obj)) return out;
